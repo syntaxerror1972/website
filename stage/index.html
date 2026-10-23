@@ -1,0 +1,2281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Perifill and Flow Technology</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue-dark:#1a4a8a;--blue-mid:#2266c2;--blue-light:#4a9fd4;
+  --green-dark:#1e7a1e;--green-mid:#2ea02e;--green-light:#5ec45e;
+  --white:#fff;--light-bg:#f0f6ff;--gray-light:#e8eef6;
+  --gray-text:#5a6a7a;--dark:#0d1a2e;--accent:#e8f4ff;
+  --shadow:0 4px 24px rgba(26,74,138,.13);--radius:12px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Source Sans 3',sans-serif;color:var(--dark);background:var(--white);overflow-x:hidden}
+h1,h2,h3,h4,h5{font-family:'Rajdhani',sans-serif}
+a{text-decoration:none;color:inherit}
+img{max-width:100%}
+.page{display:none}.page.active{display:block}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(255,255,255,0.97);box-shadow:0 2px 16px rgba(26,74,138,.12);border-bottom:3px solid var(--blue-mid);transition:background .3s}
+.nav-inner{max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:70px}
+.nav-logo{cursor:pointer;display:flex;align-items:center}
+.nav-logo img{height:50px;object-fit:contain}
+.nav-links{display:flex;align-items:center;gap:6px}
+.nav-links a{font-family:'Rajdhani',sans-serif;font-weight:600;font-size:15px;padding:8px 16px;border-radius:6px;color:var(--blue-dark);transition:background .2s,color .2s;cursor:pointer;white-space:nowrap}
+.nav-links a:hover,.nav-links a.active{background:var(--blue-mid);color:white}
+.btn-nav{background:linear-gradient(135deg,var(--blue-mid),var(--green-mid)) !important;color:white !important;padding:9px 22px !important;border-radius:24px !important}
+.btn-nav:hover{opacity:.88 !important}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:8px}
+.hamburger span{width:26px;height:2px;background:var(--blue-dark);border-radius:2px;transition:.3s}
+.mobile-menu{display:none;position:fixed;top:70px;left:0;right:0;background:white;z-index:999;border-bottom:2px solid var(--gray-light);box-shadow:0 8px 24px rgba(0,0,0,.1)}
+.mobile-menu.open{display:flex;flex-direction:column}
+.mobile-menu a{font-family:'Rajdhani',sans-serif;font-weight:600;font-size:16px;padding:14px 24px;border-bottom:1px solid var(--gray-light);color:var(--blue-dark);cursor:pointer}
+.mobile-menu a:hover{background:var(--light-bg)}
+@media(max-width:820px){.nav-links{display:none}.hamburger{display:flex}}
+
+/* ── HERO FULL-SCREEN SLIDER ── */
+.hero{position:relative;width:100%;height:100vh;min-height:100vh;max-height:100vh;overflow:hidden;background:var(--dark)}
+@media(max-width:768px){.hero{height:100svh;min-height:520px;max-height:none}}
+
+.slide{position:absolute;inset:0;display:flex;align-items:center;opacity:0;transition:opacity 1s ease;pointer-events:none}
+.slide.active{opacity:1;pointer-events:auto}
+
+/* Slide background — brand gradient covers full slide */
+.slide-bg{
+  position:absolute;inset:0;
+  background:linear-gradient(135deg, #0d2a5e 0%, #1a4a8a 50%, #2266c2 100%) !important;
+  transform:none;
+  transition:none;
+}
+.slide.active .slide-bg{transform:none}
+
+/* Image panel — right 40% of slide */
+.slide-img-panel{
+  position:absolute;
+  top:0;right:0;
+  width:60%;
+  height:100%;
+  z-index:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:40px 40px 40px 20px;
+  box-sizing:border-box;
+  background:transparent;
+}
+.slide-img-panel img{
+  max-width:100%;
+  max-height:100%;
+  width:auto;
+  height:auto;
+  object-fit:contain;
+  display:block;
+  filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 2px #000) drop-shadow(0 8px 32px rgba(0,0,0,0.45));
+}
+/* No overlay on image panel — image fully visible */
+.slide-img-panel::before{
+  display:none;
+}
+@media(max-width:768px){
+  .slide-img-panel{
+    width:100%;
+    height:40%;
+    top:auto;bottom:0;
+  }
+  .slide-img-panel::before{ display:none; }
+}
+
+/* Overlay hidden — gradient on slide-bg handles it */
+.slide-overlay{
+  display:none;
+}
+
+.slide-content{
+  position:relative;z-index:2;
+  padding:0 7vw;
+  max-width:700px;
+  color:white;
+}
+@media(max-width:768px){
+  .slide-content{
+    position:absolute;bottom:0;left:0;right:0;
+    padding:0 20px 60px;
+    max-width:100%;
+    text-align:center;
+  }
+}
+
+.slide-tag{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,0.12);
+  border:1px solid rgba(255,255,255,0.28);
+  backdrop-filter:blur(6px);
+  border-radius:30px;
+  padding:6px 18px;
+  font-family:'Rajdhani',sans-serif;font-weight:700;
+  font-size:12px;letter-spacing:1.5px;text-transform:uppercase;
+  margin-bottom:18px;
+  color:rgba(255,255,255,0.9);
+}
+@media(max-width:768px){.slide-tag{font-size:11px;padding:5px 14px;margin-bottom:12px}}
+
+.slide-content h1{
+  font-size:clamp(24px,4vw,48px);
+  line-height:1.07;
+  font-weight:700;
+  margin-bottom:18px;
+  letter-spacing:-0.5px;
+  text-shadow:0 2px 20px rgba(0,0,0,0.3);
+}
+@media(max-width:768px){
+  .slide-content h1{font-size:clamp(20px,6vw,30px);margin-bottom:12px;letter-spacing:0}
+}
+
+.slide-content p{
+  font-size:clamp(15px,1.6vw,19px);
+  line-height:1.65;
+  color:rgba(255,255,255,0.82);
+  margin-bottom:32px;
+  max-width:520px;
+}
+@media(max-width:768px){
+  .slide-content p{font-size:14px;margin-bottom:22px;max-width:100%}
+}
+
+.slide-btns{display:flex;gap:14px;flex-wrap:wrap}
+@media(max-width:768px){.slide-btns{justify-content:center;gap:10px}}
+
+.btn-hero{
+  display:inline-flex;align-items:center;gap:8px;
+  background:linear-gradient(135deg,var(--blue-mid),var(--green-mid));
+  color:white;
+  font-family:'Rajdhani',sans-serif;font-weight:700;font-size:16px;
+  padding:14px 32px;border-radius:50px;cursor:pointer;
+  transition:transform .25s,box-shadow .25s;
+  box-shadow:0 6px 24px rgba(34,102,194,0.45);
+  white-space:nowrap;
+}
+.btn-hero:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(34,102,194,0.55)}
+@media(max-width:768px){.btn-hero{font-size:14px;padding:12px 24px}}
+
+.btn-hero-ghost{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,0.08);
+  color:white;border:2px solid rgba(255,255,255,0.5);
+  font-family:'Rajdhani',sans-serif;font-weight:700;font-size:16px;
+  padding:12px 28px;border-radius:50px;cursor:pointer;
+  backdrop-filter:blur(4px);
+  transition:background .25s,border-color .25s;
+  white-space:nowrap;
+}
+.btn-hero-ghost:hover{background:rgba(255,255,255,0.18);border-color:white}
+@media(max-width:768px){.btn-hero-ghost{font-size:14px;padding:10px 22px}}
+
+/* Slide counter */
+.slide-counter{
+  position:absolute;right:6vw;bottom:38px;
+  z-index:10;color:white;
+  font-family:'Rajdhani',sans-serif;font-weight:700;
+  font-size:14px;letter-spacing:1px;
+  display:flex;align-items:center;gap:10px;
+}
+@media(max-width:768px){.slide-counter{right:50%;transform:translateX(50%);bottom:24px}}
+.slide-num-current{font-size:28px;line-height:1}
+.slide-num-total{opacity:.5;font-size:16px}
+
+/* Dots */
+.slide-dots{
+  position:absolute;left:7vw;bottom:38px;
+  z-index:10;display:flex;align-items:center;gap:10px;
+}
+@media(max-width:768px){.slide-dots{display:none}}
+.dot{
+  width:32px;height:3px;border-radius:2px;
+  background:rgba(255,255,255,0.3);cursor:pointer;
+  transition:background .3s,width .3s;
+}
+.dot.active{background:white;width:52px}
+
+/* Progress bar */
+.hero-progress{
+  position:absolute;bottom:0;left:0;height:3px;
+  background:linear-gradient(90deg,var(--blue-light),var(--green-light));
+  z-index:10;width:0;transition:width linear;
+}
+
+/* Scroll indicator */
+.scroll-hint{
+  position:absolute;left:50%;bottom:44px;
+  transform:translateX(-50%);
+  z-index:10;color:rgba(255,255,255,0.5);
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  font-family:'Rajdhani',sans-serif;font-size:11px;letter-spacing:2px;
+  text-transform:uppercase;animation:bounceDown 2s infinite;
+}
+@media(max-width:768px){.scroll-hint{display:none}}
+@keyframes bounceDown{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(6px)}}
+.scroll-hint svg{width:20px;height:20px;opacity:.5}
+
+
+/* ── HERO IMAGE SLIDES ── */
+.hero-img-slide{background:linear-gradient(135deg,#0d2a5e 0%,#1a4a8a 50%,#2266c2 100%);display:flex;align-items:center}
+.hero-img-slide .slide-content{position:relative;z-index:2;flex:0 0 46%;max-width:46%;padding:0 3vw 0 8vw;color:#fff}
+.hero-img-slide .slide-content h1{font-size:clamp(26px,3.2vw,44px);line-height:1.12;margin-bottom:16px}
+.hero-img-slide .slide-content p{font-size:clamp(15px,1.5vw,19px);line-height:1.6;color:rgba(255,255,255,.85);margin:0;max-width:520px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hero-img-slide picture{flex:1;min-width:0;height:100%;display:flex;align-items:center;justify-content:center;padding:90px 7vw 70px 0;box-sizing:border-box}
+.hero-img-slide img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 18px 40px rgba(0,0,0,.45))}
+@media(max-width:768px){
+  .hero-img-slide{flex-direction:column-reverse;justify-content:flex-end}
+  .hero-img-slide .slide-content{flex:0 0 auto;max-width:100%;padding:0 22px 56px;text-align:center}
+  .hero-img-slide .slide-content h1{font-size:clamp(22px,6.5vw,30px);margin-bottom:10px}
+  .hero-img-slide .slide-content p{font-size:14px;margin:0 auto}
+  .hero-img-slide picture{flex:1;width:100%;padding:84px 24px 12px}
+}
+/* smooth slide transitions: slow crossfade + staggered text rise + image glide-in
+   (tweak: --fade = crossfade time, --ease = motion curve) */
+.hero-img-slide{--fade:1.8s;--ease:cubic-bezier(.25,.8,.25,1);transition:opacity var(--fade) ease-in-out;will-change:opacity}
+.hero-img-slide .slide-content h1,
+.hero-img-slide .slide-content p,
+.hero-img-slide picture img{opacity:0;will-change:transform,opacity;transition:opacity 0s linear var(--fade),transform 0s linear var(--fade)}
+.hero-img-slide .slide-content h1{transform:translateY(22px)}
+.hero-img-slide .slide-content p{transform:translateY(22px)}
+.hero-img-slide picture img{transform:translateX(50px) scale(.96)}
+.hero-img-slide.active .slide-content h1{opacity:1;transform:none;transition:opacity 1.5s var(--ease) .5s,transform 1.5s var(--ease) .5s}
+.hero-img-slide.active .slide-content p{opacity:1;transform:none;transition:opacity 1.5s var(--ease) .8s,transform 1.5s var(--ease) .8s}
+.hero-img-slide.active picture img{opacity:1;transform:none;transition:opacity 1.6s var(--ease) .3s,transform 2s var(--ease) .3s}
+@media(max-width:768px){.hero-img-slide picture img{transform:translateY(22px) scale(.96)}}
+@media(prefers-reduced-motion:reduce){
+  .hero-img-slide,.hero-img-slide .slide-content h1,.hero-img-slide .slide-content p,.hero-img-slide picture img{transition:opacity .4s linear!important;transform:none!important}
+}
+.hero-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:10;width:48px;height:48px;border-radius:50%;border:none;cursor:pointer;background:rgba(255,255,255,.18);backdrop-filter:blur(6px);color:#fff;font-size:18px;transition:background .2s}
+.hero-arrow:hover{background:rgba(255,255,255,.4)}
+.hero-arrow.prev{left:20px}.hero-arrow.next{right:20px}
+@media(max-width:768px){.hero-arrow{width:38px;height:38px;font-size:14px}.hero-arrow.prev{left:10px}.hero-arrow.next{right:10px}}
+
+/* ── SECTIONS ── */
+.section{padding:80px 24px}
+.section-inner{max-width:1200px;margin:0 auto}
+@media(max-width:768px){.section{padding:52px 16px}}
+.section-tag{display:inline-block;background:linear-gradient(135deg,var(--blue-mid),var(--green-mid));-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:12px;letter-spacing:2.5px;text-transform:uppercase;margin-bottom:8px}
+.section-title{font-size:clamp(26px,4vw,40px);font-weight:700;color:var(--dark);margin-bottom:12px}
+.section-sub{font-size:17px;color:var(--gray-text);max-width:520px;line-height:1.6}
+.section-header-row{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:44px;gap:16px;flex-wrap:wrap}
+
+/* ── PRODUCTS ── */
+.products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:24px}
+@media(max-width:480px){.products-grid{grid-template-columns:1fr 1fr;gap:14px}}
+/* Top selling slider: 10 products */
+.hot-slider{position:relative;--per:4;--gap:20px}
+.hot-viewport{overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:6px 2px 14px}
+.hot-viewport::-webkit-scrollbar{display:none}
+.hot-track{display:flex;gap:var(--gap)}
+.hot-track .product-card{flex:0 0 calc((100% - (var(--per) - 1) * var(--gap)) / var(--per));scroll-snap-align:start;min-width:0}
+@media(max-width:1100px){.hot-slider{--per:3}}
+@media(max-width:760px){.hot-slider{--per:2;--gap:14px}}
+@media(max-width:480px){.hot-slider{--per:1.25}}
+.hot-arrow{position:absolute;top:42%;transform:translateY(-50%);z-index:5;width:46px;height:46px;border-radius:50%;border:none;cursor:pointer;background:#fff;color:var(--blue-dark);font-size:18px;box-shadow:0 4px 18px rgba(26,74,138,.28);transition:background .2s,color .2s,opacity .2s}
+.hot-arrow:hover{background:var(--blue-mid);color:#fff}
+.hot-arrow.prev{left:-22px}.hot-arrow.next{right:-22px}
+.hot-arrow[disabled]{opacity:.35;pointer-events:none}
+@media(max-width:1340px){.hot-arrow.prev{left:4px}.hot-arrow.next{right:4px}}
+@media(max-width:480px){.hot-arrow{display:none}}
+.hot-dots{display:flex;justify-content:center;gap:8px;margin-top:6px}
+.hot-dots button{width:10px;height:10px;border-radius:10px;border:none;background:var(--gray-light);cursor:pointer;padding:0;transition:width .25s,background .25s}
+.hot-dots button.active{width:28px;background:linear-gradient(90deg,var(--blue-mid),var(--green-mid))}
+.hot-range{display:inline-block;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#fff;padding:3px 10px;border-radius:20px;margin-bottom:8px}
+.hot-range.std{background:var(--blue-mid)}
+.hot-range.imp{background:var(--green-mid)}
+
+.product-card{background:white;border-radius:var(--radius);border:1px solid var(--gray-light);overflow:hidden;transition:transform .25s,box-shadow .25s;cursor:pointer;box-shadow:0 2px 12px rgba(26,74,138,.06)}
+.product-card:hover{transform:translateY(-6px);box-shadow:var(--shadow)}
+.product-card-img{height:200px;background:var(--white);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;border-bottom:1px solid var(--gray-light)}
+@media(max-width:480px){.product-card-img{height:140px}}
+.product-card-img img{height:100%;width:100%;object-fit:contain;padding:12px;transition:transform .35s}
+.product-card:hover .product-card-img img{transform:scale(1.06)}
+.product-card-badge{position:absolute;top:10px;left:10px;background:linear-gradient(135deg,var(--blue-mid),var(--green-mid));color:white;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:11px;padding:3px 10px;border-radius:12px;letter-spacing:.5px}
+.product-card-body{padding:16px 18px 20px}
+@media(max-width:480px){.product-card-body{padding:12px}}
+.product-card-model{font-size:11px;color:var(--blue-mid);font-weight:700;font-family:'Rajdhani',sans-serif;letter-spacing:1px;margin-bottom:5px}
+.product-card-name{font-size:17px;font-weight:700;color:var(--dark);margin-bottom:8px;line-height:1.2}
+@media(max-width:480px){.product-card-name{font-size:14px}}
+.product-card-spec{font-size:13px;color:var(--gray-text);margin-bottom:14px;line-height:1.5}
+@media(max-width:480px){.product-card-spec{display:none}}
+.product-card-footer{display:flex;align-items:center;justify-content:space-between}
+.btn-details{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:13px;background:linear-gradient(135deg,var(--blue-mid),var(--green-mid));color:white;padding:7px 16px;border-radius:20px;border:none;cursor:pointer;transition:opacity .2s;display:inline-block}
+.btn-details:hover{opacity:.85}
+.view-more-row{text-align:center;margin-top:40px}
+.btn-viewmore{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:16px;border:2px solid var(--blue-mid);color:var(--blue-mid);padding:13px 40px;border-radius:50px;background:transparent;cursor:pointer;transition:all .2s;display:inline-block}
+.btn-viewmore:hover{background:var(--blue-mid);color:white}
+
+/* ── FEATURES ── */
+.features-bg{background:var(--light-bg)}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:24px;margin-top:44px}
+.feature-card{background:white;border-radius:var(--radius);padding:28px;box-shadow:0 2px 12px rgba(26,74,138,.06);display:flex;gap:18px;align-items:flex-start;transition:transform .2s,box-shadow .2s;opacity:0;transform:translateY(24px)}
+.feature-card.visible{opacity:1;transform:translateY(0);transition:opacity .55s ease,transform .55s ease}
+.feature-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.feature-icon{width:52px;height:52px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--blue-mid),var(--green-mid));font-size:24px}
+.feature-text h3{font-size:19px;font-weight:700;margin-bottom:8px;color:var(--dark)}
+.feature-text p{font-size:14px;color:var(--gray-text);line-height:1.65}
+
+/* ── VIDEO ── */
+.video-section{background:var(--dark)}
+.video-section .section-title{color:white}
+.video-section .section-sub{color:rgba(255,255,255,.6)}
+.video-wrap{margin-top:36px;border-radius:var(--radius);overflow:hidden;max-width:900px;margin-left:auto;margin-right:auto;box-shadow:0 20px 60px rgba(0,0,0,.45);position:relative;aspect-ratio:16/9}
+.video-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:none}
+.video-carousel{position:relative;max-width:900px;margin:36px auto 0}
+.video-carousel .video-wrap{margin-top:0;background:#000}
+.vid-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:46px;height:46px;border-radius:50%;border:none;cursor:pointer;background:#fff;color:var(--blue-dark);font-size:18px;box-shadow:0 4px 18px rgba(0,0,0,.4);transition:background .2s,color .2s,transform .2s}
+.vid-arrow:hover{background:var(--blue-mid);color:#fff;transform:translateY(-50%) scale(1.08)}
+.vid-arrow.prev{left:-64px}.vid-arrow.next{right:-64px}
+@media(max-width:1040px){.vid-arrow.prev{left:10px}.vid-arrow.next{right:10px}.vid-arrow{width:40px;height:40px;background:rgba(255,255,255,.85)}}
+.vid-caption{margin-top:18px;color:#fff;font-weight:600;font-size:16px}
+.vid-counter{margin-top:4px;color:rgba(255,255,255,.55);font-size:13px;letter-spacing:.08em}
+.vid-dots{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.vid-dots button{width:10px;height:10px;border-radius:10px;border:none;background:rgba(255,255,255,.3);cursor:pointer;padding:0;transition:width .25s,background .25s}
+.vid-dots button.active{width:28px;background:linear-gradient(90deg,var(--blue-mid),var(--green-mid))}
+
+/* ── REVIEWS ── */
+.reviews-track-wrap{overflow:hidden;margin-top:40px;position:relative}
+.reviews-track-wrap::before,.reviews-track-wrap::after{content:'';position:absolute;top:0;bottom:0;width:80px;z-index:2;pointer-events:none}
+.reviews-track-wrap::before{left:0;background:linear-gradient(to right,white,transparent)}
+.reviews-track-wrap::after{right:0;background:linear-gradient(to left,white,transparent)}
+.reviews-track{display:flex;gap:20px;animation:scrollReviews 34s linear infinite;width:max-content}
+.reviews-track:hover{animation-play-state:paused}
+@keyframes scrollReviews{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.review-card{width:300px;flex-shrink:0;background:white;border:1px solid var(--gray-light);border-radius:var(--radius);padding:24px;box-shadow:0 2px 10px rgba(26,74,138,.06)}
+.review-stars{color:#f5a623;font-size:16px;margin-bottom:10px}
+.review-text{font-size:14px;color:var(--gray-text);line-height:1.65;margin-bottom:14px;font-style:italic}
+.review-author{display:flex;align-items:center;gap:10px}
+.review-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--blue-mid),var(--green-mid));display:flex;align-items:center;justify-content:center;font-family:'Rajdhani',sans-serif;font-weight:700;color:white;font-size:15px;flex-shrink:0}
+.review-author-info .name{font-weight:600;font-size:14px;color:var(--dark)}
+.review-author-info .role{font-size:12px;color:var(--gray-text)}
+
+/* ── CLIENTS ── */
+.clients-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px;
+  margin-top:40px;
+}
+@media(max-width:960px){.clients-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.clients-grid{grid-template-columns:1fr;gap:12px}}
+
+.client-logo{
+  background:white;
+  border:1px solid var(--gray-light);
+  border-radius:12px;
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  gap:16px;
+  padding:16px 20px;
+  cursor:default;
+  box-shadow:0 2px 10px rgba(26,74,138,.06);
+  transition:transform .22s,box-shadow .22s,border-color .22s;
+}
+.client-logo:hover{
+  transform:translateY(-3px);
+  box-shadow:0 8px 24px rgba(26,74,138,.13);
+  border-color:var(--blue-light);
+}
+.client-logo-icon{
+  width:46px;height:46px;
+  border-radius:10px;
+  background:transparent;
+  border:1px solid var(--green-mid);
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;
+  flex-shrink:0;
+}
+.client-logo-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.client-logo-name{
+  font-family:'Rajdhani',sans-serif;
+  font-weight:700;
+  font-size:15px;
+  color:var(--dark);
+  letter-spacing:.3px;
+  white-space:nowrap;
+}
+.client-logo-desc{
+  font-size:12.5px;
+  color:var(--gray-text);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+@media(max-width:768px){
+  .client-logo{padding:13px 16px;gap:12px}
+  .client-logo-icon{width:40px;height:40px;font-size:19px}
+  .client-logo-name{font-size:14px}
+  .client-logo-desc{font-size:12px}
+}
+
+/* ── WARRANTY STRIP ── */
+.warranty-strip{background:linear-gradient(135deg,var(--blue-dark),var(--blue-mid) 50%,var(--green-dark));padding:32px 24px}
+.warranty-items{max-width:1200px;margin:0 auto;display:flex;justify-content:space-around;flex-wrap:wrap;gap:24px}
+.warranty-item{display:flex;flex-direction:column;align-items:center;gap:8px;color:white;text-align:center;min-width:120px}
+.warranty-item span:first-child{font-size:30px}
+.warranty-item .w-title{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:15px}
+.warranty-item .w-sub{font-size:12px;opacity:.7}
+
+/* ── TRENDING ── */
+.trending-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:48px}
+@media(max-width:1024px){.trending-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.trending-grid{grid-template-columns:1fr}}
+.trending-card{background:#fff;border:1px solid var(--blue-dark);border-radius:var(--radius);padding:20px 22px;cursor:pointer;display:flex;align-items:flex-start;gap:16px;box-shadow:0 2px 10px rgba(26,74,138,.07);transition:transform .25s,box-shadow .25s,border-left-color .25s}
+.trending-card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--green-dark)}
+.trending-rank{flex-shrink:0;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Rajdhani',sans-serif;font-size:21px;font-weight:700;line-height:1;color:#fff;background:linear-gradient(135deg,var(--blue-mid),var(--green-mid));box-shadow:0 4px 12px rgba(34,102,194,.35)}
+.trending-info h4{font-size:16px;font-weight:700;margin-bottom:6px;color:var(--dark);line-height:1.25}
+.trending-info p{font-size:13px;color:var(--gray-text);line-height:1.45;margin:0}
+
+/* ── FOOTER ── */
+
+/* ── ABOUT US ── */
+.about-section{background:var(--light-bg)}
+.about-intro{max-width:780px;margin:0 auto;text-align:center;margin-bottom:56px}
+.about-intro p{font-size:17px;color:var(--gray-text);line-height:1.8}
+.about-stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:56px}
+@media(max-width:768px){.about-stats-row{grid-template-columns:repeat(2,1fr);gap:14px}}
+.about-stat{background:white;border-radius:var(--radius);padding:28px 20px;text-align:center;box-shadow:0 2px 14px rgba(26,74,138,.07);border-top:3px solid transparent;border-image:linear-gradient(135deg,var(--blue-mid),var(--green-mid)) 1;transition:transform .2s,box-shadow .2s}
+.about-stat:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.about-stat .s-num{font-family:'Rajdhani',sans-serif;font-size:38px;font-weight:700;background:linear-gradient(135deg,var(--blue-mid),var(--green-mid));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;margin-bottom:6px}
+.about-stat .s-label{font-size:13px;color:var(--gray-text);font-weight:600}
+.about-pillars-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-bottom:44px}
+@media(max-width:900px){.about-pillars-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.about-pillars-grid{grid-template-columns:1fr}}
+.about-pillar{background:white;border-radius:var(--radius);padding:28px 24px;box-shadow:0 2px 12px rgba(26,74,138,.06);display:flex;flex-direction:column;gap:14px;transition:transform .2s,box-shadow .2s}
+.about-pillar:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.about-pillar-icon{width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,var(--blue-mid),var(--green-mid));display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.about-pillar h4{font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;color:var(--dark);margin:0}
+.about-pillar p{font-size:14px;color:var(--gray-text);line-height:1.65;margin:0}
+.about-mission{background:linear-gradient(120deg,var(--blue-dark) 0%,var(--blue-mid) 55%,var(--green-dark) 100%);border-radius:var(--radius);padding:40px 48px;text-align:center;position:relative;overflow:hidden}
+@media(max-width:600px){.about-mission{padding:32px 24px}}
+.about-mission::before{content:'"';position:absolute;top:-10px;left:28px;font-size:160px;font-family:'Rajdhani',sans-serif;color:rgba(255,255,255,.07);line-height:1;pointer-events:none}
+.about-mission p{font-size:18px;line-height:1.75;color:rgba(255,255,255,.9);font-style:italic;max-width:720px;margin:0 auto}
+@media(max-width:600px){.about-mission p{font-size:15px}}
+.about-mission cite{display:block;margin-top:16px;font-size:13px;color:rgba(255,255,255,.5);font-style:normal;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+
+/* Intro banner */
+.about-intro-banner{background:linear-gradient(135deg,rgba(34,102,194,.06),rgba(46,160,46,.06));border:1px solid rgba(34,102,194,.15);border-left:4px solid var(--blue-mid);border-radius:var(--radius);padding:28px 32px;margin-bottom:48px}
+.about-intro-tag{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:2px;color:var(--blue-mid);margin-bottom:10px}
+.about-intro-banner p{font-size:16px;color:var(--gray-text);line-height:1.8}
+
+/* Two column cards */
+.about-two-col{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-bottom:48px}
+@media(max-width:768px){.about-two-col{grid-template-columns:1fr}}
+.about-two-card{background:white;border:1px solid var(--gray-light);border-radius:var(--radius);padding:28px;box-shadow:0 2px 12px rgba(26,74,138,.06)}
+.about-two-icon{font-size:30px;margin-bottom:12px}
+.about-two-card h3{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:var(--dark);margin-bottom:10px}
+.about-two-card p{font-size:14px;color:var(--gray-text);line-height:1.75}
+.about-two-card ul{padding-left:18px;margin:10px 0;display:flex;flex-direction:column;gap:5px}
+.about-two-card ul li{font-size:13.5px;color:var(--gray-text);line-height:1.6}
+
+/* Why peristaltic block */
+.about-highlight-block{background:white;border:1px solid var(--gray-light);border-radius:var(--radius);padding:36px 32px;margin-bottom:48px;box-shadow:0 2px 12px rgba(26,74,138,.06)}
+.about-highlight-block h3{font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;color:var(--dark);margin-bottom:12px}
+.about-highlight-block>p{font-size:14.5px;color:var(--gray-text);line-height:1.8;margin-bottom:24px}
+.about-why-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+@media(max-width:900px){.about-why-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:540px){.about-why-grid{grid-template-columns:1fr}}
+.about-why-item{display:flex;gap:12px;align-items:flex-start}
+.about-why-item>span{font-size:24px;flex-shrink:0;margin-top:2px}
+.about-why-item strong{font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;color:var(--dark);display:block;margin-bottom:4px}
+.about-why-item p{font-size:13px;color:var(--gray-text);line-height:1.65;margin:0}
+
+/* Top Clients: 4 columns x 3 rows */
+.topclients-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:40px}
+@media(max-width:960px){.topclients-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.topclients-grid{gap:12px}}
+.topclient-card{background:white;border:1px solid var(--gray-light);border-radius:14px;overflow:hidden;text-align:center;box-shadow:0 2px 10px rgba(26,74,138,.06);transition:transform .22s,box-shadow .22s,border-color .22s}
+.topclient-card:hover{transform:translateY(-4px);box-shadow:0 10px 26px rgba(26,74,138,.14);border-color:var(--blue-light)}
+.topclient-img{aspect-ratio:4/3;background:var(--light-bg);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.topclient-img img{width:100%;height:100%;object-fit:contain;display:block}
+.topclient-body{padding:14px 12px 16px}
+.topclient-name{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:17px;color:var(--dark);letter-spacing:.3px;line-height:1.25}
+.topclient-city{margin-top:4px;font-size:13px;color:var(--gray-text)}
+.topclient-city::before{content:"\1F4CD ";font-size:12px}
+/* Industries tags */
+.about-industries{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.about-industries span{background:white;border:1px solid var(--gray-light);border-radius:50px;padding:7px 16px;font-size:13px;color:var(--dark);box-shadow:0 1px 6px rgba(26,74,138,.06);white-space:nowrap}
+
+/* ── LISTING PAGE ── */
+.listing-page-header{background:linear-gradient(135deg,var(--blue-dark),var(--blue-mid));color:white;padding:44px 24px;margin-top:70px}
+.listing-page-header-inner{max-width:1200px;margin:0 auto}
+.listing-page-header h1{font-size:clamp(26px,4vw,38px);font-weight:700;margin-bottom:8px}
+.listing-page-header p{font-size:15px;opacity:.8}
+.listing-layout{display:flex;gap:28px;max-width:1200px;margin:0 auto;padding:40px 24px}
+.filter-panel{width:240px;flex-shrink:0}
+@media(max-width:768px){.listing-layout{flex-direction:column;padding:20px 16px}.filter-panel{width:100%}}
+.filter-panel-inner{background:white;border:1px solid var(--gray-light);border-radius:var(--radius);padding:22px;position:sticky;top:88px}
+.filter-title{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:17px;margin-bottom:18px;color:var(--dark);border-bottom:2px solid var(--blue-mid);padding-bottom:10px}
+.filter-group{margin-bottom:20px}
+.filter-group label{font-size:13px;font-weight:600;color:var(--dark);display:block;margin-bottom:9px}
+.filter-group select{width:100%;padding:9px 10px;border:1px solid var(--gray-light);border-radius:6px;font-size:13px;color:var(--dark);background:white;cursor:pointer}
+.filter-option{display:flex;align-items:center;gap:9px;margin-bottom:9px;cursor:pointer}
+.filter-option input{cursor:pointer;accent-color:var(--blue-mid);width:15px;height:15px}
+.filter-option span{font-size:13px;color:var(--gray-text)}
+.filter-reset{width:100%;padding:10px;border:1px solid var(--gray-light);border-radius:6px;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:14px;color:var(--gray-text);background:white;cursor:pointer;transition:all .2s}
+.filter-reset:hover{border-color:var(--blue-mid);color:var(--blue-mid)}
+.listing-main{flex:1}
+.listing-topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px}
+.listing-count{font-size:14px;color:var(--gray-text)}
+.listing-count strong{color:var(--dark)}
+.sort-select{padding:9px 14px;border:1px solid var(--gray-light);border-radius:6px;font-size:13px;background:white;cursor:pointer}
+.listing-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+
+/* ── MOBILE FILTER POPUP ── */
+.filter-fab{
+  display:none;
+  position:fixed;bottom:90px;left:50%;transform:translateX(-50%);
+  z-index:990;
+  background:linear-gradient(135deg,var(--blue-mid),var(--green-mid));
+  color:white;
+  font-family:'Rajdhani',sans-serif;font-weight:700;font-size:15px;
+  padding:12px 28px;border-radius:50px;
+  box-shadow:0 6px 24px rgba(34,102,194,.45);
+  border:none;cursor:pointer;
+  align-items:center;gap:8px;
+  transition:transform .2s,box-shadow .2s;
+  white-space:nowrap;
+}
+.filter-fab:hover{transform:translateX(-50%) translateY(-2px);box-shadow:0 10px 32px rgba(34,102,194,.55)}
+.filter-fab svg{width:18px;height:18px;fill:white;flex-shrink:0}
+.filter-fab-badge{
+  background:rgba(255,255,255,0.28);
+  border-radius:50%;
+  width:20px;height:20px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;
+  display:none;
+}
+.filter-fab-badge.visible{display:flex}
+
+/* Overlay */
+.filter-overlay{
+  display:none;
+  position:fixed;inset:0;
+  background:rgba(13,26,46,0.55);
+  z-index:1100;
+  backdrop-filter:blur(2px);
+  opacity:0;
+  transition:opacity .3s;
+}
+.filter-overlay.open{display:block}
+.filter-overlay.visible{opacity:1}
+
+/* Drawer */
+.filter-drawer{
+  position:fixed;bottom:0;left:0;right:0;
+  z-index:1101;
+  background:white;
+  border-radius:20px 20px 0 0;
+  box-shadow:0 -8px 40px rgba(13,26,46,.2);
+  max-height:85dvh;
+  display:flex;flex-direction:column;
+  transform:translateY(100%);
+  transition:transform .35s cubic-bezier(.32,1.2,.32,1);
+}
+.filter-drawer.open{transform:translateY(0)}
+
+.filter-drawer-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 20px 14px;
+  border-bottom:1px solid var(--gray-light);
+  flex-shrink:0;
+}
+.filter-drawer-handle{
+  width:36px;height:4px;border-radius:2px;
+  background:var(--gray-light);
+  position:absolute;top:10px;left:50%;transform:translateX(-50%);
+}
+.filter-drawer-title{
+  font-family:'Rajdhani',sans-serif;font-weight:700;font-size:19px;color:var(--dark);
+}
+.filter-drawer-close{
+  width:34px;height:34px;border-radius:50%;
+  background:var(--light-bg);border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--dark);font-size:18px;line-height:1;
+  transition:background .2s;
+}
+.filter-drawer-close:hover{background:var(--gray-light)}
+
+.filter-drawer-body{
+  overflow-y:auto;flex:1;padding:20px 20px 8px;
+  -webkit-overflow-scrolling:touch;
+}
+.filter-drawer-body::-webkit-scrollbar{width:4px}
+.filter-drawer-body::-webkit-scrollbar-track{background:transparent}
+.filter-drawer-body::-webkit-scrollbar-thumb{background:var(--gray-light);border-radius:2px}
+
+.filter-drawer-footer{
+  padding:14px 20px 20px;
+  border-top:1px solid var(--gray-light);
+  display:flex;gap:10px;flex-shrink:0;
+}
+.filter-drawer-footer .btn-apply{
+  flex:1;padding:13px;
+  background:linear-gradient(135deg,var(--blue-mid),var(--green-mid));
+  color:white;border:none;border-radius:10px;
+  font-family:'Rajdhani',sans-serif;font-weight:700;font-size:16px;
+  cursor:pointer;transition:opacity .2s;
+}
+.filter-drawer-footer .btn-apply:hover{opacity:.88}
+.filter-drawer-footer .btn-reset-mob{
+  padding:13px 20px;
+  background:white;border:1.5px solid var(--gray-light);border-radius:10px;
+  font-family:'Rajdhani',sans-serif;font-weight:700;font-size:14px;
+  color:var(--gray-text);cursor:pointer;transition:all .2s;
+}
+.filter-drawer-footer .btn-reset-mob:hover{border-color:var(--blue-mid);color:var(--blue-mid)}
+
+@media(max-width:768px){
+  .filter-panel{display:none !important}
+  .filter-fab{display:inline-flex}
+}
+
+/* ── DETAIL PAGE ── */
+.detail-page-header{background:linear-gradient(135deg,var(--dark),var(--blue-dark));color:white;padding:36px 24px;margin-top:70px}
+.detail-layout{max-width:1200px;margin:0 auto;padding:44px 24px}
+.detail-top{display:grid;grid-template-columns:1fr 1fr;gap:44px;margin-bottom:52px}
+@media(max-width:768px){.detail-top{grid-template-columns:1fr;gap:24px}}
+.detail-main-img{height:400px;background:var(--white);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;margin-bottom:14px;overflow:hidden;border:1px solid var(--gray-light);cursor:zoom-in}
+@media(max-width:768px){.detail-main-img{height:260px}}
+.detail-main-img img{max-height:100%;max-width:100%;object-fit:contain;padding:20px;transition:transform .3s}
+.detail-main-img:hover img{transform:scale(1.04)}
+.img-lightbox{position:fixed;inset:0;background:rgba(10,20,35,.86);z-index:9999;display:none;align-items:center;justify-content:center;padding:40px 20px;animation:lbFade .18s ease}
+.img-lightbox.open{display:flex}
+@keyframes lbFade{from{opacity:0}to{opacity:1}}
+.img-lightbox-img{max-width:min(90vw,900px);max-height:88vh;object-fit:contain;border-radius:10px;background:#fff;box-shadow:0 10px 50px rgba(0,0,0,.4)}
+.img-lightbox-close{position:absolute;top:22px;right:28px;width:42px;height:42px;border-radius:50%;border:none;background:rgba(255,255,255,.92);color:var(--blue-dark);font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.img-lightbox-close:hover{background:#fff}
+@media(max-width:600px){.img-lightbox-close{top:14px;right:14px;width:38px;height:38px;font-size:19px}}
+.detail-thumb-row{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.detail-thumb{width:76px;height:76px;flex-shrink:0;background:var(--white);border-radius:8px;border:2px solid transparent;cursor:pointer;overflow:hidden;display:flex;align-items:center;justify-content:center;transition:border-color .2s}
+.detail-thumb.selected{border-color:var(--blue-mid)}
+.detail-thumb img{width:100%;height:100%;object-fit:contain;padding:6px}
+.detail-model{font-size:12px;color:var(--blue-mid);font-weight:700;font-family:'Rajdhani',sans-serif;letter-spacing:1.5px;margin-bottom:6px;text-transform:uppercase}
+.detail-name{font-size:clamp(22px,3.5vw,34px);font-weight:700;color:var(--dark);line-height:1.1;margin-bottom:14px}
+.detail-badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.badge{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:12px;padding:5px 13px;border-radius:13px;letter-spacing:.5px}
+.badge-blue{background:var(--accent);color:var(--blue-mid)}
+.badge-green{background:#e8f8e8;color:var(--green-dark)}
+.detail-desc{font-size:15px;color:var(--gray-text);line-height:1.75;margin-bottom:24px}
+.detail-highlights{margin-bottom:24px}
+.detail-highlights h4{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:16px;margin-bottom:12px;color:var(--dark)}
+.highlight-item{display:flex;align-items:flex-start;gap:9px;margin-bottom:9px}
+.highlight-item::before{content:"✓";color:var(--green-mid);font-weight:700;flex-shrink:0;margin-top:2px}
+.highlight-item span{font-size:14px;color:var(--gray-text)}
+.detail-specs-mini{background:var(--light-bg);border-radius:10px;padding:18px;margin-bottom:24px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.spec-mini-item .label{font-size:11px;color:var(--gray-text);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.spec-mini-item .value{font-weight:700;font-size:15px;color:var(--dark)}
+.detail-cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn-primary{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:15px;background:linear-gradient(135deg,var(--blue-mid),var(--green-mid));color:white;padding:13px 30px;border-radius:50px;border:none;cursor:pointer;transition:opacity .2s,transform .2s;display:inline-block}
+.btn-primary:hover{opacity:.88;transform:translateY(-1px)}
+.btn-secondary{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:15px;background:white;color:var(--blue-dark);padding:11px 28px;border-radius:50px;border:2px solid var(--blue-mid);cursor:pointer;transition:all .2s;display:inline-block}
+.btn-secondary:hover{background:var(--blue-mid);color:white}
+.spec-section{margin-bottom:52px}
+.spec-section h3{font-size:26px;font-weight:700;margin-bottom:22px;color:var(--dark)}
+.spec-table-wrap{overflow-x:auto;border-radius:var(--radius);box-shadow:var(--shadow)}
+.spec-table{width:100%;border-collapse:collapse;background:white;min-width:400px}
+.spec-table th{background:linear-gradient(135deg,var(--blue-dark),var(--blue-mid));color:white;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:14px;padding:14px 18px;text-align:left;white-space:nowrap}
+.spec-table td{padding:12px 18px;font-size:14px;color:var(--dark);border-bottom:1px solid var(--gray-light)}
+.spec-table tr:nth-child(even) td{background:var(--light-bg)}
+.spec-table tr:last-child td{border-bottom:none}
+.spec-table .yes{color:var(--green-dark);font-weight:700}
+.spec-table .no{color:#cc0033;font-weight:700}
+.scroll-products-outer{position:relative}
+.scroll-products-wrap{overflow-x:auto;padding-bottom:14px;scroll-behavior:smooth;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.scroll-products-wrap::-webkit-scrollbar{display:none}
+.scroll-products{display:flex;gap:18px;width:max-content}
+.scroll-products-outer .hot-arrow.prev{left:-22px}.scroll-products-outer .hot-arrow.next{right:-22px}
+@media(max-width:1180px){.scroll-products-outer .hot-arrow.prev{left:4px}.scroll-products-outer .hot-arrow.next{right:4px}}
+.scroll-product-card{width:200px;flex-shrink:0}
+
+/* WhatsApp & Email FABs */
+.fab-stack{
+  position:fixed;bottom:28px;right:28px;z-index:999;
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+}
+.whatsapp-fab,.email-fab{
+  width:58px;height:58px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:transform .2s,box-shadow .2s;
+  text-decoration:none;
+}
+.whatsapp-fab{
+  background:#25D366;
+  box-shadow:0 6px 24px rgba(37,211,102,.45);
+}
+.whatsapp-fab:hover{transform:scale(1.1);box-shadow:0 10px 32px rgba(37,211,102,.6)}
+.email-fab{
+  background:linear-gradient(135deg,var(--blue-mid),var(--green-mid));
+  box-shadow:0 6px 24px rgba(34,102,194,.4);
+}
+.email-fab:hover{transform:scale(1.1);box-shadow:0 10px 32px rgba(34,102,194,.55)}
+.whatsapp-fab svg,.email-fab svg{width:28px;height:28px;fill:white}
+@media(max-width:768px){.fab-stack{bottom:20px;right:16px}.whatsapp-fab,.email-fab{width:52px;height:52px}}
+
+/* ── FOOTER ── */
+.site-footer{background:linear-gradient(135deg,var(--blue-dark) 0%,#0f2d5a 60%,#0a1f3a 100%);color:rgba(255,255,255,.85);padding:56px 24px 0;margin-top:0}
+.footer-inner{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:48px}
+@media(max-width:900px){.footer-inner{grid-template-columns:1fr 1fr;gap:36px}}
+@media(max-width:540px){.footer-inner{grid-template-columns:1fr;gap:28px}}
+
+.footer-brand .footer-logo{font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:800;color:white;letter-spacing:.5px;margin-bottom:12px}
+.footer-brand .footer-logo span{background:linear-gradient(135deg,var(--blue-light),var(--green-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.footer-brand p{font-size:13.5px;line-height:1.75;color:rgba(255,255,255,.65);margin-bottom:20px}
+.footer-contact-line{display:flex;align-items:center;gap:10px;font-size:13px;color:rgba(255,255,255,.7);margin-bottom:9px}
+.footer-contact-line a{color:rgba(255,255,255,.7);text-decoration:none;transition:color .2s}
+.footer-contact-line a:hover{color:white}
+.footer-contact-line .fc-icon{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+
+.footer-col h4{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:rgba(255,255,255,.45);margin-bottom:16px}
+.footer-col ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.footer-col ul li a{font-size:13.5px;color:rgba(255,255,255,.7);text-decoration:none;cursor:pointer;transition:color .2s}
+.footer-col ul li a:hover{color:white}
+
+.footer-social{display:flex;gap:10px;margin-top:20px}
+.footer-social a{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;transition:background .2s,transform .2s;text-decoration:none}
+.footer-social a:hover{background:rgba(255,255,255,.22);transform:translateY(-3px)}
+.footer-social a svg{width:16px;height:16px;fill:white}
+
+.footer-bottom{max-width:1200px;margin:40px auto 0;padding:18px 0;border-top:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.footer-bottom p{font-size:12.5px;color:rgba(255,255,255,.4)}
+.footer-bottom .footer-badges{display:flex;gap:10px;flex-wrap:wrap}
+.footer-badge{font-size:11.5px;color:rgba(255,255,255,.45);background:rgba(255,255,255,.07);padding:4px 12px;border-radius:20px;border:1px solid rgba(255,255,255,.1)}
+
+
+#page-home > .hero{margin-top:70px}
+
+/* ── ABOUT PAGE ── */
+.about-page-header{background:linear-gradient(135deg,var(--blue-dark),var(--blue-mid) 55%,var(--green-dark));color:white;padding:56px 24px 52px;margin-top:70px;text-align:center}
+.about-page-header h1{font-size:clamp(28px,4.5vw,44px);font-weight:700;margin-bottom:10px}
+.about-page-header p{font-size:16px;opacity:.8;max-width:520px;margin:0 auto}
+
+/* ── CONTACT PAGE ── */
+.contact-page-header{background:linear-gradient(135deg,var(--blue-dark),var(--blue-mid) 55%,var(--green-dark));color:white;padding:56px 24px 52px;margin-top:70px;text-align:center}
+.contact-page-header h1{font-size:clamp(28px,4.5vw,44px);font-weight:700;margin-bottom:10px}
+.contact-page-header p{font-size:16px;opacity:.8;max-width:520px;margin:0 auto}
+.contact-body{max-width:1200px;margin:0 auto;padding:56px 24px}
+
+/* Shared "Let's Talk" header spanning full width above both panels */
+.contact-shared-header{margin-bottom:32px}
+.contact-shared-header h2{font-family:'Rajdhani',sans-serif;font-size:clamp(28px,3.5vw,38px);font-weight:700;color:var(--dark);margin-bottom:10px}
+.contact-shared-header .sub{font-size:15px;color:var(--gray-text);line-height:1.7;max-width:760px}
+
+/* Grid — stretch so both panels match height */
+.contact-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:40px;align-items:stretch}
+@media(max-width:900px){.contact-grid{grid-template-columns:1fr;gap:28px}}
+
+/* Left info panel — no outer box, just stacked cards */
+.contact-info-panel{display:flex;flex-direction:column;}
+@media(max-width:480px){.contact-info-panel{padding:0}}
+.contact-info-cards{display:flex;flex-direction:column;gap:14px;flex:1}
+.contact-info-item{display:flex;align-items:flex-start;gap:16px;padding:18px;background:white;border:1px solid var(--gray-light);border-radius:var(--radius);box-shadow:0 2px 8px rgba(26,74,138,.05);transition:transform .2s,box-shadow .2s}
+.contact-info-item:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.contact-info-icon{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--blue-mid),var(--green-mid));display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;margin-top:2px}
+.contact-info-text h4{font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;color:var(--dark);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.contact-info-text p,.contact-info-text a{font-size:13px;color:var(--gray-text);line-height:1.7;text-decoration:none;display:block}
+.contact-info-text a:hover{color:var(--blue-mid)}
+.contact-social{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.social-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:50px;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:14px;text-decoration:none;transition:opacity .2s,transform .2s}
+.social-btn:hover{opacity:.88;transform:translateY(-2px)}
+.social-btn.whatsapp{background:#25D366;color:white}
+.social-btn.email{background:linear-gradient(135deg,var(--blue-mid),var(--green-mid));color:white}
+
+/* Right form panel */
+.contact-form-panel{background:white;border-radius:var(--radius);border:1px solid var(--gray-light);padding:28px 28px;box-shadow:0 4px 24px rgba(26,74,138,.08);display:flex;flex-direction:column}
+@media(max-width:480px){.contact-form-panel{padding:22px 18px}}
+.contact-form-panel h2{font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;color:var(--dark);margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--gray-light)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:560px){.form-row{grid-template-columns:1fr}}
+.form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:18px}
+.form-group label{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:13px;color:var(--dark);text-transform:uppercase;letter-spacing:.5px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:12px 14px;border:1.5px solid var(--gray-light);border-radius:8px;font-size:14px;font-family:'Source Sans 3',sans-serif;color:var(--dark);background:white;transition:border-color .2s,box-shadow .2s;outline:none}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--blue-mid);box-shadow:0 0 0 3px rgba(34,102,194,.1)}
+.form-group textarea{resize:vertical;min-height:110px}
+.form-group select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235a6a7a' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;cursor:pointer}
+.btn-submit{width:100%;padding:15px;background:linear-gradient(135deg,var(--blue-mid),var(--green-mid));color:white;border:none;border-radius:50px;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:17px;cursor:pointer;transition:opacity .2s,transform .2s;letter-spacing:.5px}
+.btn-submit:hover{opacity:.88;transform:translateY(-2px)}
+.form-success{display:none;background:#e8f8e8;border:1px solid var(--green-mid);border-radius:8px;padding:16px 20px;color:var(--green-dark);font-size:14px;font-weight:600;text-align:center;margin-top:16px}
+
+/* Map */
+.contact-map-wrap{max-width:1200px;margin:0 auto 0;padding:0 24px 56px}
+.contact-map-wrap h3{font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;color:var(--dark);margin-bottom:16px}
+.map-frame{border-radius:var(--radius);overflow:hidden;box-shadow:0 4px 24px rgba(26,74,138,.1);border:1px solid var(--gray-light)}
+.map-frame iframe{display:block;width:100%;height:420px;border:none}
+@media(max-width:600px){.map-frame iframe{height:280px}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo" onclick="showPage('home')">
+      <img src="images/logo.png" alt="Perifill Logo">
+    </div>
+    <div class="nav-links">
+      <a onclick="showPage('home')" class="active" id="nav-home">Home</a>
+      <a onclick="showPage('listing')" id="nav-listing">Products</a>
+      <a onclick="showPage('about')" id="nav-about">About</a>
+      <a onclick="showPage('contact')" id="nav-contact">Contact Us</a>
+    </div>
+    <div class="hamburger" onclick="toggleMobile()">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a onclick="showPage('home');toggleMobile()">Home</a>
+    <a onclick="showPage('listing');toggleMobile()">Products</a>
+    <a onclick="showPage('about');toggleMobile()">About</a>
+    <a onclick="showPage('contact');toggleMobile()">Contact</a>
+  </div>
+</nav>
+
+<!-- FAB Stack: Email + WhatsApp -->
+<div class="fab-stack">
+  <a class="email-fab" href="mailto:perifillandflowtechnology@gmail.com" title="Send us an Email">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+  </a>
+  <a class="whatsapp-fab" href="https://wa.me/918652439097?text=Hello%2C%20I%20would%20like%20to%20enquire%20about%20your%20peristaltic%20pumps.%20Could%20you%20please%20share%20more%20details%3F" target="_blank" title="Chat on WhatsApp">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+  </a>
+</div>
+
+<!-- =================== HOME =================== -->
+<div class="page active" id="page-home">
+
+  <!-- FULLSCREEN HERO SLIDER -->
+  <section class="hero">
+
+    <!-- Slides, dots, counter and arrows are generated from HERO_SLIDES (see script) -->
+    <div id="heroSlides"></div>
+    <button class="hero-arrow prev" onclick="heroStep(-1)" aria-label="Previous slide">&#10094;</button>
+    <button class="hero-arrow next" onclick="heroStep(1)" aria-label="Next slide">&#10095;</button>
+    <div class="slide-dots" id="slideDots"></div>
+    <div class="slide-counter">
+      <span class="slide-num-current" id="slideNumCurrent">01</span>
+      <span style="opacity:.3;font-size:20px">—</span>
+      <span class="slide-num-total" id="slideNumTotal">01</span>
+    </div>
+
+    <!-- Scroll hint -->
+    <div class="scroll-hint" onclick="document.getElementById('hot-section').scrollIntoView({behavior:'smooth'})">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+      SCROLL
+    </div>
+
+    <!-- Progress bar -->
+    <div class="hero-progress" id="heroProgress"></div>
+  </section>
+
+  <!-- HOT SELLING PRODUCTS -->
+  <section class="section" id="hot-section">
+    <div class="section-inner">
+      <div class="section-header-row">
+        <div>
+          <div class="section-tag">⭐ Top Picks</div>
+          <h2 class="section-title">Top Selling Products</h2>
+          <p class="section-sub">Our most popular peristaltic pump models trusted by industries across India.</p>
+        </div>
+      </div>
+      <div class="hot-slider" id="hotSlider">
+        <button class="hot-arrow prev" onclick="hotSlide(-1)" aria-label="Previous">&#10094;</button>
+        <div class="hot-viewport" id="hotViewport"><div class="hot-track" id="hotTrack"></div></div>
+        <button class="hot-arrow next" onclick="hotSlide(1)" aria-label="Next">&#10095;</button>
+      </div>
+      <div class="hot-dots" id="hotDots"></div>
+      <div class="view-more-row">
+        <span class="btn-viewmore" onclick="showPage('listing')">View All Products →</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- MISSION STATEMENT -->
+  <section id="home-mission-section">
+    <div class="about-mission" style="border-radius:0;padding:18px 24px;max-width:100%;">
+      <p style="font-style:normal;font-family:'Rajdhani',sans-serif;font-weight:700;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 0 6px;font-size:clamp(11px,1.8vw,17px);line-height:1.5;max-width:100%;">PERIFILL ~ PERIFLOW ~ PURE FILL ~ PRECISE FILL</p>
+      <p style="font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;font-size:clamp(10px,1.5vw,15px);line-height:1.5;max-width:100%;">"Easy Fill - Easy Flow" Peristaltic Liquid Transfer, Dosing, Dispensing, Filling Made Smart, Simple, Intelligent</p>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section features-bg" id="features-section">
+    <div class="section-inner">
+      <div style="text-align:center;">
+        <div class="section-tag">✦ Why Perifill</div>
+        <h2 class="section-title">Built for Precision & Reliability</h2>
+        <p class="section-sub" style="margin:0 auto;">Six reasons why industries choose Perifill peristaltic pumps.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card"><div class="feature-icon">💧</div><div class="feature-text"><h3>Zero Contamination</h3><p>Only the tubing contacts the liquid — sterility of both fluid and pump is maintained. Critical for pharma, biotech and food industries.</p></div></div>
+        <div class="feature-card"><div class="feature-icon">🎯</div><div class="feature-text"><h3>±0.5% Accuracy</h3><p>Industry-leading dosing and filling accuracy across all models. Consistent performance from the first drop to the last, batch after batch.</p></div></div>
+        <div class="feature-card"><div class="feature-icon">⚡</div><div class="feature-text"><h3>Self-Priming</h3><p>Draws fluid automatically when starting dry — up to 8.8m suction lift. No manual priming, no spills, no contamination risk.</p></div></div>
+        <div class="feature-card"><div class="feature-icon">🔧</div><div class="feature-text"><h3>Programmable Modes</h3><p>Master series supports Timer, Volume, Cyclic and Continuous modes. Automate your filling process with smart LCD controls.</p></div></div>
+        <div class="feature-card"><div class="feature-icon">🛡️</div><div class="feature-text"><h3>Lifetime Warranty</h3><p>We stand behind every unit with a lifetime warranty and rapid after-sales service. Your production uptime is our priority.</p></div></div>
+        <div class="feature-card"><div class="feature-icon">🏭</div><div class="feature-text"><h3>GMP Grade Build</h3><p>SS 304 enclosures, rotor and rollers ensure full GMP compliance. Engineered plastic pump heads with bi-directional stepper motors.</p></div></div>
+      </div>
+      <div class="view-more-row" style="margin-top:44px;">
+        <span class="btn-viewmore" onclick="showPage('listing')">View Our Product Range →</span>
+      </div>
+    </div>
+  </section>
+  
+
+  <!-- VIDEO -->
+  <section class="section video-section">
+    <div class="section-inner" style="text-align:center;">
+      <div class="section-tag" style="-webkit-text-fill-color:rgba(255,255,255,.55);background:none;">▶ See It In Action</div>
+      <h2 class="section-title">Watch Our Pumps Work</h2>
+      <p class="section-sub" style="margin:0 auto 36px;">See the precision and reliability of Perifill peristaltic pumps in real-world applications.</p>
+      <div class="video-carousel" id="videoCarousel">
+        <button class="vid-arrow prev" onclick="vidStep(-1)" aria-label="Previous video">&#10094;</button>
+        <div class="video-wrap" id="videoStage"></div>
+        <button class="vid-arrow next" onclick="vidStep(1)" aria-label="Next video">&#10095;</button>
+        <div class="vid-caption" id="vidCaption"></div>
+        <div class="vid-counter" id="vidCounter"></div>
+        <div class="vid-dots" id="vidDots"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section class="section">
+    <div class="section-inner">
+      <div style="text-align:center;margin-bottom:4px;">
+        <div class="section-tag">💬 Testimonials</div>
+        <h2 class="section-title">What Our Customers Say</h2>
+      </div>
+      <div class="reviews-track-wrap">
+        <div class="reviews-track" id="reviewsTrack"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLIENTS -->
+  <section class="section" style="background:var(--light-bg);padding-top:52px;padding-bottom:52px;">
+    <div class="section-inner">
+      <div style="text-align:center;">
+        <div class="section-tag">🤝 Trusted By</div>
+        <h2 class="section-title">Top Industries</h2>
+      </div>
+      <div class="clients-grid" id="industriesGrid"></div>
+    </div>
+  </section>
+
+  <!-- TOP CLIENTS -->
+  <section class="section" style="background:white;padding-top:52px;padding-bottom:52px;">
+    <div class="section-inner">
+      <div style="text-align:center;">
+        <div class="section-tag">🏭 Our Customers</div>
+        <h2 class="section-title">Top Clients</h2>
+      </div>
+      <div class="topclients-grid" id="topClientsGrid"></div>
+    </div>
+  </section>
+
+  <!-- WARRANTY STRIP -->
+  <div class="warranty-strip">
+    <div class="warranty-items">
+      <div class="warranty-item"><span>🛡️</span><div class="w-title">Lifetime Warranty</div><div class="w-sub">On all models</div></div>
+      <div class="warranty-item"><span>🚀</span><div class="w-title">Rapid Service</div><div class="w-sub">Quick after-sales support</div></div>
+      <div class="warranty-item"><span>🎯</span><div class="w-title">±0.5% Accuracy</div><div class="w-sub">Industry leading precision</div></div>
+      <div class="warranty-item"><span>🏭</span><div class="w-title">GMP Compliant</div><div class="w-sub">SS 304 grade materials</div></div>
+      <div class="warranty-item"><span>🔬</span><div class="w-title">In-house R&D</div><div class="w-sub">Advanced engineering</div></div>
+    </div>
+  </div>
+
+  <!-- TRENDING -->
+  <section class="section">
+    <div class="section-inner">
+      <div class="section-tag">🔥 Trending Now</div>
+      <h2 class="section-title">Popular Models</h2>
+      <p class="section-sub">Top-performing models customers are choosing right now.</p>
+      <div class="trending-grid" id="trendingGrid"></div>
+    </div>
+  </section>
+
+  <!-- ABOUT US -->
+</div>
+
+<!-- =================== LISTING =================== -->
+<!-- =================== ABOUT =================== -->
+<div class="page" id="page-about">
+
+  <!-- Header -->
+  <div class="about-page-header">
+    <div class="section-tag" style="-webkit-text-fill-color:rgba(255,255,255,.6);background:none;margin-bottom:12px;">🏭 Who We Are</div>
+    <h1>About Perifill & Flow Technology</h1>
+    <p>From Lab to Production — Intelligent Peristaltic Pump Solutions across India.</p>
+  </div>
+
+  <!-- Main Content -->
+  <section class="section about-section">
+    <div class="section-inner">
+
+      <!-- Intro Banner -->
+      <div class="about-intro-banner">
+        <div class="about-intro-tag">Easy Fill · Easy Flow · Pure Fill · Precise Fill</div>
+        <p>PERIFILL AND FLOW TECHNOLOGY is a leading manufacturer of intelligent peristaltic pump systems, offering comprehensive solutions for precision media filling, dosing, and liquid transfer. Our facility integrates full-scale R&D with advanced electronic and mechanical assembly to deliver industry-leading reliability. Committed to maximising value, we provide a <strong>lifetime warranty</strong> and rapid after-sales service — ensuring your filling processes remain <em>smart, simple, and seamless</em>.</p>
+      </div>
+
+      <!-- Stats Row -->
+      <div class="about-stats-row">
+        <div class="about-stat">
+          <div class="s-num">5000+</div>
+          <div class="s-label">Clients Served</div>
+        </div>
+        <div class="about-stat">
+          <div class="s-num">15+</div>
+          <div class="s-label">Years of Excellence</div>
+        </div>
+        <div class="about-stat">
+          <div class="s-num">1 ml/hr</div>
+          <div class="s-label">Minimum Flow</div>
+        </div>
+        <div class="about-stat">
+          <div class="s-num">100 LPM</div>
+          <div class="s-label">Maximum Flow</div>
+        </div>
+      </div>
+
+      <!-- Two Column: What We Offer + Facility -->
+      <div class="about-two-col">
+        <div class="about-two-card">
+          <div class="about-two-icon">⚙️</div>
+          <h3>What We Offer</h3>
+          <p>A complete range of peristaltic pumps — from lab-scale to full industrial production — covering fluid transfer, metering, dosing, dispensing and filling from <strong>1 ml/hr to 35 LPM</strong> flow capacity. Our range includes:</p>
+          <ul>
+            <li>Peristaltic Metering Pumps</li>
+            <li>Media Filling & Liquid Dosing Pumps</li>
+            <li>Dispensing & Transfer Pumps</li>
+            <li>Micro Gear Pumps</li>
+            <li>Syringe & Industrial Peristaltic Pumps</li>
+            <li>Pump Heads, Tubing & Filling Systems</li>
+          </ul>
+          <p style="margin-top:12px">Every product is engineered to deliver the <strong>best price-to-performance ratio</strong> and backed by lifetime warranty with rapid after-sales service.</p>
+        </div>
+        <div class="about-two-card">
+          <div class="about-two-icon">🏭</div>
+          <h3>Our Facility</h3>
+          <p>Our manufacturing facility presents an extensive range of filling and dispensing pump solutions. Integrated departments ensure end-to-end quality and innovation:</p>
+          <ul>
+            <li>🔬 Design & Development (Full Scale R&D)</li>
+            <li>⚡ Electronic Assembly Section</li>
+            <li>🔩 Mechanical Fabrication Section</li>
+            <li>✅ Quality Control & Testing</li>
+          </ul>
+          <p style="margin-top:12px">We manufacture and provide <strong>Intelligent Peristaltic Pumps at Par</strong> — ideally matched to the actual needs of each customer, from prototype to mass production.</p>
+        </div>
+      </div>
+
+      <!-- Why Peristaltic Section -->
+      <div class="about-highlight-block">
+        <h3>Why Peristaltic Pumps?</h3>
+        <p>PERIFILL AND FLOW TECHNOLOGY peristaltic pumps are the <strong>simplest possible pumps — with no valves and no seals</strong>. The fluid contacts only the tubing, eliminating the risk of the pump contaminating the fluid, or the fluid contaminating the pump. They can operate dry without risk, and backflow or siphoning does not occur.</p>
+        <div class="about-why-grid">
+          <div class="about-why-item">
+            <span>💧</span>
+            <div><strong>No Contamination</strong><p>Fluid touches only the tube — zero cross-contamination risk between fluid and pump.</p></div>
+          </div>
+          <div class="about-why-item">
+            <span>🔄</span>
+            <div><strong>Dry-Run Safe</strong><p>Operates dry without damage. No manual priming required.</p></div>
+          </div>
+          <div class="about-why-item">
+            <span>🚫</span>
+            <div><strong>No Backflow</strong><p>No siphoning or backflow — maintains precise dosing integrity.</p></div>
+          </div>
+          <div class="about-why-item">
+            <span>🎯</span>
+            <div><strong>Precision Flow</strong><p>Flow rate controlled by tube diameter and roller speed for consistent accuracy.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Industries Served -->
+      <div style="margin-bottom:48px">
+        <h3 style="font-family:'Rajdhani',sans-serif;font-size:24px;font-weight:700;color:var(--dark);text-align:center;margin-bottom:24px">Industries We Serve</h3>
+        <div class="about-industries">
+          <span>💊 Pharmaceuticals</span>
+          <span>🍔 Food Processing</span>
+          <span>🧪 Fine Chemicals</span>
+          <span>🎨 Inks & Pigments</span>
+          <span>🔬 Cell Culture</span>
+          <span>🌊 Filtration & Separation</span>
+          <span>♻️ Pollution Control</span>
+          <span>🥤 Beverage Dispensing</span>
+          <span>📷 Photo Processing</span>
+          <span>🌡️ Fermentation</span>
+          <span>🔥 Heat Treatment</span>
+          <span>⛏️ Mining</span>
+          <span>🧬 Biochemical & Lab Research</span>
+          <span>🌿 Environmental Protection</span>
+        </div>
+      </div>
+
+      <!-- Pillars Grid -->
+      <div class="about-pillars-grid">
+        <div class="about-pillar">
+          <div class="about-pillar-icon">🔬</div>
+          <h4>In-House R&D</h4>
+          <p>Full-scale design and development facility continuously innovating smarter, more efficient pump solutions tailored to evolving industry demands.</p>
+        </div>
+        <div class="about-pillar">
+          <div class="about-pillar-icon">🛡️</div>
+          <h4>Lifetime Warranty</h4>
+          <p>Every pump ships with a lifetime warranty and is backed by a dedicated rapid after-sales team committed to keeping your production running.</p>
+        </div>
+        <div class="about-pillar">
+          <div class="about-pillar-icon">🏭</div>
+          <h4>GMP-Grade Manufacturing</h4>
+          <p>SS 304 enclosures, engineered plastic pump heads, and stepper motor drives — built to meet stringent GMP compliance requirements.</p>
+        </div>
+        <div class="about-pillar">
+          <div class="about-pillar-icon">⚡</div>
+          <h4>Self-Priming Technology</h4>
+          <p>Draws fluid automatically when starting dry — up to 8.8m suction lift. No manual priming, no spills, no contamination risk.</p>
+        </div>
+        <div class="about-pillar">
+          <div class="about-pillar-icon">🎯</div>
+          <h4>Precision You Can Count On</h4>
+          <p>Industry-leading dosing accuracy from 1 ml/hr to 35 LPM. Consistent performance from the first drop to the last, batch after batch.</p>
+        </div>
+        <div class="about-pillar">
+          <div class="about-pillar-icon">🤝</div>
+          <h4>Ideal Pump for Every Need</h4>
+          <p>From single-unit labs to high-volume production lines, we produce the ideal peristaltic pump according to the actual needs of each customer.</p>
+        </div>
+      </div>
+
+      <!-- Mission Quote -->
+      <div class="about-mission">
+        <p style="font-style:normal;font-family:'Rajdhani',sans-serif;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;font-size:16px;margin-bottom:14px;">PERIFILL ~ PERIFLOW ~ PURE FILL ~ PRECISE FILL</p>
+        <p style="font-style:normal;font-weight:400;margin-bottom:18px;"><em>"Easy Fill - Easy Flow" Peristaltic Liquid Transfer, Dosing, Dispensing, Filling Made Smart, Simple, Intelligent</em>— from Lab to Production, at the best price-to-performance ratio in the industry.</p>
+        <cite>— Perifill & Flow Technology, Mumbai</cite>
+      </div>
+
+    </div>
+  </section>
+
+</div>
+
+<!-- =================== CONTACT =================== -->
+<div class="page" id="page-contact">
+
+  <!-- Header -->
+  <div class="contact-page-header">
+    <div class="section-tag" style="-webkit-text-fill-color:rgba(255,255,255,.6);background:none;margin-bottom:12px;">📬 Get In Touch</div>
+    <h1>Contact Us</h1>
+    <p>Have a question or need a quote? We're here to help. Reach out and our team will get back to you promptly.</p>
+  </div>
+
+  <!-- Contact Grid -->
+  <div class="contact-body">
+
+    <!-- Shared "Let's Talk" header above both panels -->
+    <div class="contact-shared-header">
+      <h2>Let's Talk</h2>
+      <p class="sub">Whether you need product advice, a bulk quote, custom OEM solutions, or after-sales support — our team is ready to help. Reach us by phone, email, or WhatsApp, or simply fill in the enquiry form and we'll get back to you within 1 business day.</p>
+    </div>
+
+    <div class="contact-grid">
+
+      <!-- LEFT: Info (no inner card boxes, flat rows) -->
+      <div class="contact-info-panel">
+
+        <div class="contact-info-cards">
+          <div class="contact-info-item">
+            <div class="contact-info-icon">📍</div>
+            <div class="contact-info-text">
+              <h4>Our Address</h4>
+              <p>Building No. B-10, Unit No.-106, 1st Floor,
+Parasnath Complex, Dapode Road, Ovali, Behind Sai Shruti Hotel,
+Bhiwandi - 421302, Dist. Thane, Maharashtra.</p>
+            </div>
+          </div>
+
+          <div class="contact-info-item">
+            <div class="contact-info-icon">📞</div>
+            <div class="contact-info-text">
+              <h4>Phone / WhatsApp</h4>
+              <a href="tel:+918652439097">+91 86524 39097</a>
+              <a href="tel:+918928739097">+91 89287 39097</a>
+            </div>
+          </div>
+
+          <div class="contact-info-item">
+            <div class="contact-info-icon">✉️</div>
+            <div class="contact-info-text">
+              <h4>Email</h4>
+              <a href="mailto:perifillandflowtechnology@gmail.com">perifillandflowtechnology@gmail.com</a>
+              <a href="mailto:info@perifillandflowtechnology.com">info@perifillandflowtechnology.com</a>
+            </div>
+          </div>
+
+          <div class="contact-info-item">
+            <div class="contact-info-icon">🕐</div>
+            <div class="contact-info-text">
+              <h4>Business Hours</h4>
+              <p>Monday – Saturday: 9:00 AM – 6:00 PM<br>Sunday: Closed</p>
+            </div>
+          </div>
+
+          <div class="contact-info-item">
+            <div class="contact-info-icon">💬</div>
+            <div class="contact-info-text">
+              <h4>Reach Us Directly</h4>
+              <p style="margin-bottom:12px;">Connect instantly via WhatsApp or drop us an email.</p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <a class="social-btn whatsapp" href="https://wa.me/918652439097?text=Hello%2C%20I%20would%20like%20to%20enquire%20about%20your%20peristaltic%20pumps.%20Could%20you%20please%20share%20more%20details%3F" target="_blank">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                  WhatsApp
+                </a>
+                <a class="social-btn email" href="mailto:perifillandflowtechnology@gmail.com">
+                  ✉️ Email Us
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT: Enquiry Form -->
+      <div class="contact-form-panel">
+        <h2>Send an Enquiry</h2>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" id="cf-name" placeholder="Your name" />
+          </div>
+          <div class="form-group">
+            <label>Phone Number *</label>
+            <input type="tel" id="cf-phone" placeholder="+91 XXXXX XXXXX" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="cf-email" placeholder="you@example.com" />
+        </div>
+
+        <div class="form-group">
+          <label>Product of Interest</label>
+          <select id="cf-product">
+            <option value="">— Select a product category —</option>
+            <option>PP50 / PP100 Compact Lab Dosing Pump</option>
+            <option>PP300 / PP500 Mid-Range Dosing Pump</option>
+            <option>PP1000 / PP1800 High Volume Dosing Pump</option>
+            <option>PP2500 / PP3500 Large Capacity Pump</option>
+            <option>PP4500 Ultra High Flow Pump</option>
+            <option>PP 500 ALPHA Digital Speed Pump</option>
+            <option>PP 500 ALPHA-TIMER Distribution Pump</option>
+            <option>PP 500 ALPHA 33 LPM Batch Dispensing</option>
+            <option>PP 500 ALPHA 12 LPM Transfer Pump</option>
+            <option>PP 1000 EASY FILL (2280 ml/min)</option>
+            <option>PP 1000 EASY FILL (6 LPM)</option>
+            <option>PP 1000 EASY FILL (12 LPM)</option>
+            <option>Culture Media Dispenser – Simple Load</option>
+            <option>Culture Media Dispenser – Standard Head</option>
+            <option>LIPO 300 Liposuction Dosing Pump</option>
+            <option>OEM Peristaltic Pump Head & Motor</option>
+            <option>Transfer Pump Series (500–33,000 ml/min)</option>
+            <option>Intelligent Filling Machine Series</option>
+            <option>Other / Not sure</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Your Message *</label>
+          <textarea id="cf-message" placeholder="Tell us about your application, required flow rate, or any other details…"></textarea>
+        </div>
+
+        <input type="text" id="cf-honey" name="_honey" style="position:absolute;left:-9999px" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="btn-submit" onclick="submitEnquiry()">Send Enquiry →</button>
+        <div class="form-success" id="formSuccess">✅ Thank you! We've received your enquiry and will reach out shortly.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MAP -->
+  <div class="contact-map-wrap">
+    <h3>📍 Find Us in Mumbai</h3>
+    <div class="map-frame">
+      <iframe
+        src="https://maps.google.com/maps?q=19.2599192,73.0426555&z=16&output=embed"
+        allowfullscreen=""
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade">
+      </iframe>
+    </div>
+  </div>
+
+</div>
+
+<!-- =================== LISTING =================== -->
+<div class="page" id="page-listing">
+  <div class="listing-page-header">
+    <div class="listing-page-header-inner">
+      <h1>Our Product Range</h1>
+      <p>Peristaltic pumps from lab to production — 1ml/hr to 35 Litres/min</p>
+    </div>
+  </div>
+  <div class="listing-layout">
+    <aside class="filter-panel">
+      <div class="filter-panel-inner">
+        <div class="filter-title">&#128269; Filter Products</div>
+
+        <div class="filter-group">
+          <label>Search</label>
+          <input type="text" id="f-search" placeholder="e.g. PP500, Easy Fill..." oninput="renderListing()"
+            style="width:100%;padding:9px 10px;border:1px solid var(--gray-light);border-radius:6px;font-size:13px;color:var(--dark);">
+        </div>
+
+        <div class="filter-group">
+          <label>Series</label>
+          <div class="filter-option"><input type="checkbox" id="f-highend" onchange="renderListing()"><span>High End</span></div>
+          <div class="filter-option"><input type="checkbox" id="f-premium" onchange="renderListing()"><span>Premium</span></div>
+        </div>
+
+        <div class="filter-group">
+          <label>Category</label>
+          <div class="filter-option"><input type="checkbox" id="f-dosing" onchange="renderListing()"><span>Dosing Pumps</span></div>
+          <div class="filter-option"><input type="checkbox" id="f-transfer" onchange="renderListing()"><span>Transfer Pumps</span></div>
+          <div class="filter-option"><input type="checkbox" id="f-filling" onchange="renderListing()"><span>Filling Machines</span></div>
+          <div class="filter-option"><input type="checkbox" id="f-medical" onchange="renderListing()"><span>Medical / Lipo</span></div>
+          <div class="filter-option"><input type="checkbox" id="f-oem" onchange="renderListing()"><span>OEM Pump Heads</span></div>
+          <div class="filter-option"><input type="checkbox" id="f-pumphead" onchange="renderListing()"><span>Pump Heads (Standard)</span></div>
+        </div>
+
+        <div class="filter-group">
+          <label>Flow Range</label>
+          <div class="filter-option"><input type="checkbox" id="fr-low" onchange="renderListing()"><span>Low (&lt; 500 ml/min)</span></div>
+          <div class="filter-option"><input type="checkbox" id="fr-mid" onchange="renderListing()"><span>Medium (500&#8211;3000 ml/min)</span></div>
+          <div class="filter-option"><input type="checkbox" id="fr-high" onchange="renderListing()"><span>High (3&#8211;12 LPM)</span></div>
+          <div class="filter-option"><input type="checkbox" id="fr-ultra" onchange="renderListing()"><span>Ultra (&gt; 12 LPM)</span></div>
+        </div>
+
+        <div class="filter-group">
+          <label>Control / Display</label>
+          <div class="filter-option"><input type="checkbox" id="fd-touch" onchange="renderListing()"><span>Touch Screen</span></div>
+          <div class="filter-option"><input type="checkbox" id="fd-led" onchange="renderListing()"><span>LED Digital</span></div>
+          <div class="filter-option"><input type="checkbox" id="fd-lcd" onchange="renderListing()"><span>LCD Display</span></div>
+        </div>
+
+        <div class="filter-group">
+          <label>Application</label>
+          <div class="filter-option"><input type="checkbox" id="fa-pharma" onchange="renderListing()"><span>Pharma / Medical</span></div>
+          <div class="filter-option"><input type="checkbox" id="fa-lab" onchange="renderListing()"><span>Laboratory / Media</span></div>
+          <div class="filter-option"><input type="checkbox" id="fa-food" onchange="renderListing()"><span>Food &amp; Beverage</span></div>
+          <div class="filter-option"><input type="checkbox" id="fa-industrial" onchange="renderListing()"><span>Industrial / Chemical</span></div>
+        </div>
+
+        <div class="filter-group">
+          <label>Sort By</label>
+          <select id="sortSelect" onchange="renderListing()" style="width:100%;padding:9px 10px;border:1px solid var(--gray-light);border-radius:6px;font-size:13px;background:white;cursor:pointer;">
+            <option value="">Default</option>
+            <option value="name">Name A&#8211;Z</option>
+            <option value="flow-asc">Flow Rate (Low to High)</option>
+            <option value="flow-desc">Flow Rate (High to Low)</option>
+          </select>
+        </div>
+
+        <button class="filter-reset" onclick="resetFilters()">&#8635; Reset All Filters</button>
+      </div>
+    </aside>
+    <div class="listing-main">
+      <div class="listing-topbar">
+        <div class="listing-count" id="listingCount">Showing <strong>0</strong> products</div>
+      </div>
+      <div class="listing-grid" id="listingGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== DETAIL =================== -->
+<div class="page" id="page-detail">
+  <div class="detail-page-header">
+    <div style="max-width:1200px;margin:0 auto;padding:0 24px;">
+      <p style="font-size:13px;opacity:.55;margin-bottom:8px;cursor:pointer;" onclick="showPage('listing')">← Back to Products</p>
+      <h1 id="detailPageTitle" style="font-size:clamp(22px,3vw,30px);font-weight:700;">Product Details</h1>
+    </div>
+  </div>
+  <div class="detail-layout">
+    <div class="detail-top">
+      <div class="detail-images">
+        <div class="detail-main-img" id="detailMainImg" onclick="openImgLightbox()"></div>
+        <div class="detail-thumb-row" id="detailThumbs"></div>
+      </div>
+      <div class="detail-info" id="detailInfo"></div>
+    </div>
+    <div class="spec-section" id="specSection"></div>
+    <div>
+      <h3 style="font-size:22px;font-weight:700;margin-bottom:22px;">Top Selling Products</h3>
+      <div class="scroll-products-outer" id="relatedSlider">
+        <button class="hot-arrow prev" onclick="relatedSlide(-1)" aria-label="Previous">&#10094;</button>
+        <div class="scroll-products-wrap" id="scrollProductsWrap"><div class="scroll-products" id="scrollProducts"></div></div>
+        <button class="hot-arrow next" onclick="relatedSlide(1)" aria-label="Next">&#10095;</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const IMGS={"pp50_100":"images/pp50_100.webp","pp300_500":"images/pp300_500.webp","pp1000_1800":"images/pp1000_1800.webp","pp2500_3500":"images/pp2500_3500.webp","pp4500":"images/pp4500.webp","transfer_500":"images/transfer_500.webp","transfer_1140":"images/transfer_1140.webp","transfer_2280":"images/transfer_2280.webp","transfer_6000":"images/transfer_6000.webp","transfer_12000":"images/transfer_12000.webp","transfer_33lpm":"images/transfer_33lpm.webp","filling_2200":"images/filling_2200.webp","filling_6000":"images/filling_6000.webp","filling_12000":"images/filling_12000.webp","slider_1":"images/slider_1.webp","slider_2":"images/slider_2.webp","slider_3":"images/slider_3.webp","slide_pump1":"images/slide_pump1.webp","slide_pump2":"images/slide_pump2.webp","slide_pump3":"images/slide_pump3.webp","cat1_p1":"images/cat1_p1.webp","cat1_p2":"images/cat1_p2.webp","cat1_p3":"images/cat1_p3.webp","cat1_p4":"images/cat1_p3.webp","cat1_p5":"images/cat1_p3.webp","cat1_p6":"images/cat1_p3.webp","cat1_p7":"images/cat1_p7.webp","cat1_p8":"images/cat1_p8.webp","cat1_p9":"images/cat1_p9.webp","cat1_p10":"images/cat1_p10.webp","cat1_p11":"images/cat1_p11.webp","cat1_p12":"images/cat1_p11.webp","cat1_p13":"images/cat1_p11.webp","cat1_p14":"images/cat1_p11.webp","cat1_p15":"images/cat1_p15.webp","cat1_p16":"images/cat1_p16.webp","cat1_p17":"images/cat1_p17.webp","cat1_p18":"images/cat1_p18.webp","cat1_p19":"images/cat1_p19.webp","cat1_p20":"images/cat1_p20.webp","cat1_p21":"images/cat1_p21.webp","cat1_p22":"images/cat1_p22.webp","cat1_p23":"images/cat1_p23.webp","cat1_p24":"images/cat1_p24.webp","cat1_p25":"images/cat1_p25.webp","cat1_p26":"images/cat1_p26.webp","cat1_p27":"images/cat1_p27.webp","cat1_p28":"images/cat1_p28.webp","cat1_p29":"images/cat1_p29.webp","cat1_p30":"images/cat1_p30.webp","cat1_p31":"images/cat1_p30.webp","cat1_p32":"images/cat1_p32.webp","cat1_p33":"images/cat1_p33.webp","cat1_p34":"images/cat1_p34.webp","cat1_p35":"images/cat1_p35.webp","pumphead_std":"images/pumphead_std.svg","pumphead_hd":"images/pumphead_hd.svg"};
+
+
+const PRODUCTS=[
+  {id:'C1P1',tier:'High End',model:'Easy Load Pump Head (YZ1515x series)',name:'Easy Load Pump Head (YZ1515x series) – 2280 mL/min',category:'PumpHead',tag:'Pump Head',img:IMGS['cat1_p1'],thumbs:[IMGS['cat1_p1']],flowRate:'2280 mL/min',speed:'600 rpm',weight:'—',top:false,desc:'Pump Head (Standard). 1 channel, 3 rollers, stainless steel rollers, PPS(black)/PESU(white) shell; tube sizes 13#,14#,16#,17#,18#,19#,25#; lever-load, cascade support.',highlights:['1 channel, 3 rollers, stainless steel rollers, PPS(black)/PESU(white) shell','Tube sizes 13#,14#,16#,17#,18#,19#,25#','Lever-load, cascade support'],specs:{'Easy Load Pump Head (YZ1515x series)':{'Category':'Pump Head (Standard)','Max Speed':'600 rpm','Max Flow':'2280 mL/min'}}},
+  {id:'C1P2',tier:'High End',model:'Easy Load Pump Head (Heavy-Duty)',name:'Easy Load Pump Head (Heavy-Duty) – 12,000 mL/min',category:'PumpHead',tag:'Pump Head',img:IMGS['cat1_p2'],thumbs:[IMGS['cat1_p2']],flowRate:'12,000 mL/min',speed:'600 rpm',weight:'—',top:false,desc:'Pump Head (Standard). 1 channel, 3 rollers, stainless steel rollers, PPS(black) shell; tube sizes 73#, 82#; regulating knob, hose-protection sleeves.',highlights:['1 channel, 3 rollers, stainless steel rollers, PPS(black) shell','Tube sizes 73#, 82#','Regulating knob, hose-protection sleeves'],specs:{'Easy Load Pump Head (Heavy-Duty)':{'Category':'Pump Head (Standard)','Max Speed':'600 rpm','Max Flow':'12,000 mL/min'}}},
+  {id:'C1P3',tier:'Premium',model:'PP-1000 Easy Flow (BT100MH)',name:'PP-1000 Easy Flow (BT100MH) – 380 mL/min',category:'Transfer',tag:'Peristaltic Pump Drive – Transfer',img:IMGS['cat1_p3'],thumbs:[IMGS['cat1_p3']],flowRate:'380 mL/min',speed:'100 rpm',weight:'—',top:false,desc:'Peristaltic Pump Drive – Transfer. 4-digit LED display, RS485-Modbus RTU, analog & foot control, power-off memory, one-key full speed.',highlights:['4-digit LED display, RS485-Modbus RTU, analog & foot control, power-off memory, one-key full speed'],specs:{'PP-1000 Easy Flow (BT100MH)':{'Category':'Peristaltic Pump Drive – Transfer','Max Speed':'100 rpm','Max Flow':'380 mL/min'}}},
+  {id:'C1P4',tier:'Premium',model:'PP-1000 Easy Flow (BT300MH)',name:'PP-1000 Easy Flow (BT300MH) – 1140 mL/min',category:'Transfer',tag:'Peristaltic Pump Drive – Transfer',img:IMGS['cat1_p4'],thumbs:[IMGS['cat1_p4']],flowRate:'1140 mL/min',speed:'300 rpm',weight:'—',top:false,desc:'Peristaltic Pump Drive – Transfer. 4-digit LED display, RS485-Modbus RTU, analog & foot control, power-off memory, one-key full speed.',highlights:['4-digit LED display, RS485-Modbus RTU, analog & foot control, power-off memory, one-key full speed'],specs:{'PP-1000 Easy Flow (BT300MH)':{'Category':'Peristaltic Pump Drive – Transfer','Max Speed':'300 rpm','Max Flow':'1140 mL/min'}}},
+  {id:'C1P5',tier:'Premium',model:'PP-1000 Easy Flow (BT600MH)',name:'PP-1000 Easy Flow (BT600MH) – 2280 mL/min',category:'Transfer',tag:'Peristaltic Pump Drive – Transfer',img:IMGS['cat1_p5'],thumbs:[IMGS['cat1_p5']],flowRate:'2280 mL/min',speed:'600 rpm',weight:'—',top:false,desc:'Peristaltic Pump Drive – Transfer. 4-digit LED display, RS485-Modbus RTU, analog & foot control, power-off memory, one-key full speed.',highlights:['4-digit LED display, RS485-Modbus RTU, analog & foot control, power-off memory, one-key full speed'],specs:{'PP-1000 Easy Flow (BT600MH)':{'Category':'Peristaltic Pump Drive – Transfer','Max Speed':'600 rpm','Max Flow':'2280 mL/min'}}},
+  {id:'C1P6',tier:'Premium',model:'PP-1000 Easy Flow (Sigma/Delta/Zeta – BT100/BT300/BT600MH)',name:'PP-1000 Easy Flow (Sigma/Delta/Zeta – BT100/BT300/BT600MH) – 380 / 1140 / 2280 mL/min',category:'Transfer',tag:'Peristaltic Pump Drive – Transfer',img:IMGS['cat1_p6'],thumbs:[IMGS['cat1_p6']],flowRate:'380 / 1140 / 2280 mL/min',speed:'100 / 300 / 600 rpm',weight:'—',top:false,desc:'Peristaltic Pump Drive – Transfer. Same drive in 3 speed variants; adapts to YZ, DG & TX series pump heads; RS485-Modbus RTU, analog & foot control.',highlights:['Same drive in 3 speed variants','Adapts to YZ, DG & TX series pump heads','RS485-Modbus RTU, analog & foot control'],specs:{'PP-1000 Easy Flow (Sigma/Delta/Zeta – BT100/BT300/BT600MH)':{'Category':'Peristaltic Pump Drive – Transfer','Max Speed':'100 / 300 / 600 rpm','Max Flow':'380 / 1140 / 2280 mL/min'}}},
+  {id:'C1P7',tier:'Premium',model:'PP-1000 Easy Fill (Simple Load, 2 LPM)',name:'PP-1000 Easy Fill (Simple Load, 2 LPM) – 2280 mL/min',category:'Filling',tag:'Peristaltic Filling / Dispensing Pump',img:IMGS['cat1_p7'],thumbs:[IMGS['cat1_p7']],flowRate:'2280 mL/min',speed:'600 rpm',weight:'—',top:false,desc:'Peristaltic Filling / Dispensing Pump. 3.5" colour touch-screen, 8-set data storage, transmission & distribution modes, RS485-Modbus RTU, ±0.5% flow accuracy.',highlights:['3.5" colour touch-screen, 8-set data storage, transmission & distribution modes, RS485-Modbus RTU, ±0.5% flow accuracy'],specs:{'PP-1000 Easy Fill (Simple Load, 2 LPM)':{'Category':'Peristaltic Filling / Dispensing Pump','Max Speed':'600 rpm','Max Flow':'2280 mL/min'}}},
+  {id:'C1P8',tier:'Premium',model:'PP-1000 Easy Fill (Touch-Screen, 2280 mL/min)',name:'PP-1000 Easy Fill (Touch-Screen, 2280 mL/min) – 2280 mL/min (max)',category:'Filling',tag:'Peristaltic Filling / Dispensing Pump',img:IMGS['cat1_p8'],thumbs:[IMGS['cat1_p8']],flowRate:'2280 mL/min (max)',speed:'0.1–600 rpm',weight:'—',top:true,desc:'Peristaltic Filling / Dispensing Pump. Continuous / Dose / Multi-dose modes, 9-set memory, autoclavable tube & nozzles, foot switch & hand-dispenser accessories, IP31.',highlights:['Continuous / Dose / Multi-dose modes, 9-set memory, autoclavable tube & nozzles, foot switch & hand-dispenser accessories, IP31'],specs:{'PP-1000 Easy Fill (Touch-Screen, 2280 mL/min)':{'Category':'Peristaltic Filling / Dispensing Pump','Max Speed':'0.1–600 rpm','Max Flow':'2280 mL/min (max)'}}},
+  {id:'C1P9',tier:'Premium',model:'PP-1000 Easy Fill (Distribution, 6 LPM)',name:'PP-1000 Easy Fill (Distribution, 6 LPM) – 6000 mL/min',category:'Filling',tag:'Peristaltic Filling / Dispensing Pump',img:IMGS['cat1_p9'],thumbs:[IMGS['cat1_p9']],flowRate:'6000 mL/min',speed:'600 rpm',weight:'—',top:false,desc:'Peristaltic Filling / Dispensing Pump. 3.5" colour touch-screen, 8-set data storage, transmission & distribution modes, RS485-Modbus RTU, larger white pump head.',highlights:['3.5" colour touch-screen, 8-set data storage, transmission & distribution modes, RS485-Modbus RTU, larger white pump head'],specs:{'PP-1000 Easy Fill (Distribution, 6 LPM)':{'Category':'Peristaltic Filling / Dispensing Pump','Max Speed':'600 rpm','Max Flow':'6000 mL/min'}}},
+  {id:'C1P10',tier:'Premium',model:'PP-1000 Easy Fill (Distribution, 12 LPM)',name:'PP-1000 Easy Fill (Distribution, 12 LPM) – 12,000 mL/min',category:'Filling',tag:'Peristaltic Filling / Dispensing Pump',img:IMGS['cat1_p10'],thumbs:[IMGS['cat1_p10']],flowRate:'12,000 mL/min',speed:'600 rpm',weight:'—',top:false,desc:'Peristaltic Filling / Dispensing Pump. 3.5" colour LCD touch screen, 8-set data storage, DB-15 external control interface, 19kg drive, strong-torque motor, IP31.',highlights:['3.5" colour LCD touch screen, 8-set data storage, DB-15 external control interface, 19kg drive, strong-torque motor, IP31'],specs:{'PP-1000 Easy Fill (Distribution, 12 LPM)':{'Category':'Peristaltic Filling / Dispensing Pump','Max Speed':'600 rpm','Max Flow':'12,000 mL/min'}}},
+  {id:'C1P11',tier:'Premium',model:'PP 500 Alpha (100 rpm / 380 mL)',name:'PP 500 Alpha (100 rpm / 380 mL) – 380 mL/min',category:'Transfer',tag:'Peristaltic Pump Drive – Transfer',img:IMGS['cat1_p11'],thumbs:[IMGS['cat1_p11']],flowRate:'380 mL/min',speed:'100 rpm',weight:'—',top:false,desc:'Peristaltic Pump Drive – Transfer. 4-digit LED, digital knob speed adjustment, RS485-Modbus RTU, power-off memory, flow calibration.',highlights:['4-digit LED, digital knob speed adjustment, RS485-Modbus RTU, power-off memory, flow calibration'],specs:{'PP 500 Alpha (100 rpm / 380 mL)':{'Category':'Peristaltic Pump Drive – Transfer','Max Speed':'100 rpm','Max Flow':'380 mL/min'}}},
+  {id:'C1P12',tier:'Premium',model:'PP 500 Alpha (300 rpm / 500 mL)',name:'PP 500 Alpha (300 rpm / 500 mL) – 500 mL/min',category:'Transfer',tag:'Peristaltic Pump Drive – Transfer',img:IMGS['cat1_p12'],thumbs:[IMGS['cat1_p12']],flowRate:'500 mL/min',speed:'300 rpm',weight:'—',top:false,desc:'Peristaltic Pump Drive – Transfer. 4-digit LED, digital knob speed adjustment, RS485-Modbus RTU, power-off memory, flow calibration.',highlights:['4-digit LED, digital knob speed adjustment, RS485-Modbus RTU, power-off memory, flow calibration'],specs:{'PP 500 Alpha (300 rpm / 500 mL)':{'Category':'Peristaltic Pump Drive – Transfer','Max Speed':'300 rpm','Max Flow':'500 mL/min'}}},
+  {id:'C1P13',tier:'Premium',model:'PP 500 Alpha (300 rpm / 1140 mL, BT300M)',name:'PP 500 Alpha (300 rpm / 1140 mL, BT300M) – 1140 mL/min',category:'Transfer',tag:'Peristaltic Pump Drive – Transfer',img:IMGS['cat1_p13'],thumbs:[IMGS['cat1_p13']],flowRate:'1140 mL/min',speed:'300 rpm',weight:'—',top:true,desc:'Peristaltic Pump Drive – Transfer. 4-digit LED, digital knob speed adjustment, RS485-Modbus RTU, power-off memory, flow calibration.',highlights:['4-digit LED, digital knob speed adjustment, RS485-Modbus RTU, power-off memory, flow calibration'],specs:{'PP 500 Alpha (300 rpm / 1140 mL, BT300M)':{'Category':'Peristaltic Pump Drive – Transfer','Max Speed':'300 rpm','Max Flow':'1140 mL/min'}}},
+  {id:'C1P14',tier:'Premium',model:'PP 500 Alpha (600 rpm / 2280 mL)',name:'PP 500 Alpha (600 rpm / 2280 mL) – 2280 mL/min',category:'Transfer',tag:'Peristaltic Pump Drive – Transfer',img:IMGS['cat1_p14'],thumbs:[IMGS['cat1_p14']],flowRate:'2280 mL/min',speed:'600 rpm',weight:'—',top:false,desc:'Peristaltic Pump Drive – Transfer. 4-digit LED, digital knob speed adjustment, RS485-Modbus RTU, power-off memory, full-speed function.',highlights:['4-digit LED, digital knob speed adjustment, RS485-Modbus RTU, power-off memory, full-speed function'],specs:{'PP 500 Alpha (600 rpm / 2280 mL)':{'Category':'Peristaltic Pump Drive – Transfer','Max Speed':'600 rpm','Max Flow':'2280 mL/min'}}},
+  {id:'C1P15',tier:'Premium',model:'PP 500 Alpha (Digital Transmission, 12 LPM)',name:'PP 500 Alpha (Digital Transmission, 12 LPM) – 12,000 mL/min',category:'Transfer',tag:'Peristaltic Pump Drive – Transfer',img:IMGS['cat1_p15'],thumbs:[IMGS['cat1_p15']],flowRate:'12,000 mL/min',speed:'600 rpm',weight:'—',top:false,desc:'Peristaltic Pump Drive – Transfer. Bidirectional high-torque motor, cascadable pump heads, RS485-Modbus RTU (customisable), flow calibration, suction/anti-drip function.',highlights:['Bidirectional high-torque motor, cascadable pump heads, RS485-Modbus RTU (customisable), flow calibration, suction/anti-drip function'],specs:{'PP 500 Alpha (Digital Transmission, 12 LPM)':{'Category':'Peristaltic Pump Drive – Transfer','Max Speed':'600 rpm','Max Flow':'12,000 mL/min'}}},
+  {id:'C1P16',tier:'Premium',model:'PP 500 Alpha (Batch Dispensing, 33 LPM)',name:'PP 500 Alpha (Batch Dispensing, 33 LPM) – 33,000 mL/min',category:'Transfer',tag:'Peristaltic Pump Drive – Transfer',img:IMGS['cat1_p16'],thumbs:[IMGS['cat1_p16']],flowRate:'33,000 mL/min',speed:'350 rpm',weight:'—',top:false,desc:'Peristaltic Pump Drive – Transfer. KZ50 pump head, transmission/distribution mode switch, two-way large torque, RS485-Modbus RTU, flow calibration, cascadable.',highlights:['KZ50 pump head, transmission/distribution mode switch, two-way large torque, RS485-Modbus RTU, flow calibration, cascadable'],specs:{'PP 500 Alpha (Batch Dispensing, 33 LPM)':{'Category':'Peristaltic Pump Drive – Transfer','Max Speed':'350 rpm','Max Flow':'33,000 mL/min'}}},
+  {id:'C1P17',tier:'High End',model:'OEM204 / ZN25 OEM Pump Head',name:'OEM204 / ZN25 OEM Pump Head – 1740 mL/min',category:'OEM',tag:'OEM Pump Head',img:IMGS['cat1_p17'],thumbs:[IMGS['cat1_p17']],flowRate:'1740 mL/min',speed:'—',weight:'—',top:false,desc:'OEM Pump Head (Stepper Motor). Panel-mountable, 1 channel, 2 rollers SS304 (spring-loaded), engineering plastic head, 24V DC, imported stepper motor (10kg torque).',highlights:['Panel-mountable, 1 channel, 2 rollers SS304 (spring-loaded), engineering plastic head, 24V DC, imported stepper motor (10kg torque)'],specs:{'OEM204 / ZN25 OEM Pump Head':{'Category':'OEM Pump Head (Stepper Motor)','Max Speed':'—','Max Flow':'1740 mL/min'}}},
+  {id:'C1P18',tier:'High End',model:'OEM206 / WP300 OEM Pump Head',name:'OEM206 / WP300 OEM Pump Head – 1000 mL/min',category:'OEM',tag:'OEM Pump Head',img:IMGS['cat1_p18'],thumbs:[IMGS['cat1_p18']],flowRate:'1000 mL/min',speed:'—',weight:'—',top:false,desc:'OEM Pump Head (Stepper Motor). Panel-mountable, 1 channel, 2 rollers SS304 (spring-loaded), engineering plastic head, 24V DC, imported stepper motor (10kg torque).',highlights:['Panel-mountable, 1 channel, 2 rollers SS304 (spring-loaded), engineering plastic head, 24V DC, imported stepper motor (10kg torque)'],specs:{'OEM206 / WP300 OEM Pump Head':{'Category':'OEM Pump Head (Stepper Motor)','Max Speed':'—','Max Flow':'1000 mL/min'}}},
+  {id:'C1P19',tier:'High End',model:'OEM208 / KZ25 OEM Pump Head',name:'OEM208 / KZ25 OEM Pump Head – 6000 mL/min',category:'OEM',tag:'OEM Pump Head',img:IMGS['cat1_p19'],thumbs:[IMGS['cat1_p19']],flowRate:'6000 mL/min',speed:'—',weight:'—',top:false,desc:'OEM Pump Head (Stepper Motor). Panel-mountable, 1 channel, 2 rollers SS304 (spring-loaded), engineering plastic head, 24V DC, imported stepper motor (10kg torque).',highlights:['Panel-mountable, 1 channel, 2 rollers SS304 (spring-loaded), engineering plastic head, 24V DC, imported stepper motor (10kg torque)'],specs:{'OEM208 / KZ25 OEM Pump Head':{'Category':'OEM Pump Head (Stepper Motor)','Max Speed':'—','Max Flow':'6000 mL/min'}}},
+  {id:'C1P20',tier:'High End',model:'OEM201 / YZ1515x OEM Pump Head',name:'OEM201 / YZ1515x OEM Pump Head – 2280 mL/min',category:'OEM',tag:'OEM Pump Head',img:IMGS['cat1_p20'],thumbs:[IMGS['cat1_p20']],flowRate:'2280 mL/min',speed:'—',weight:'—',top:false,desc:'OEM Pump Head (Stepper Motor). Panel-mountable, 1 channel, 2 rollers SS304 (spring-loaded), engineering plastic head, 24V DC, imported stepper motor (10kg torque).',highlights:['Panel-mountable, 1 channel, 2 rollers SS304 (spring-loaded), engineering plastic head, 24V DC, imported stepper motor (10kg torque)'],specs:{'OEM201 / YZ1515x OEM Pump Head':{'Category':'OEM Pump Head (Stepper Motor)','Max Speed':'—','Max Flow':'2280 mL/min'}}},
+  {id:'C1P21',tier:'High End',model:'OEM200 / YZ35-13 OEM Pump Head',name:'OEM200 / YZ35-13 OEM Pump Head – 12,000 mL/min',category:'OEM',tag:'OEM Pump Head',img:IMGS['cat1_p21'],thumbs:[IMGS['cat1_p21']],flowRate:'12,000 mL/min',speed:'—',weight:'—',top:false,desc:'OEM Pump Head (Stepper Motor). Panel-mountable, 1 channel, 2 rollers SS304 (spring-loaded), engineering plastic head, 24V DC, imported stepper motor (10kg torque).',highlights:['Panel-mountable, 1 channel, 2 rollers SS304 (spring-loaded), engineering plastic head, 24V DC, imported stepper motor (10kg torque)'],specs:{'OEM200 / YZ35-13 OEM Pump Head':{'Category':'OEM Pump Head (Stepper Motor)','Max Speed':'—','Max Flow':'12,000 mL/min'}}},
+  {id:'C1P22',tier:'High End',model:'OEM209 / WP110 OEM Pump Head',name:'OEM209 / WP110 OEM Pump Head – 18 mL/min',category:'OEM',tag:'OEM Pump Head',img:IMGS['cat1_p22'],thumbs:[IMGS['cat1_p22']],flowRate:'18 mL/min',speed:'—',weight:'—',top:false,desc:'OEM Pump Head (Stepper Motor). Panel-mountable, 1 channel, 2 rollers SS304 (spring-loaded), engineering plastic head, 24V DC, imported stepper motor (10kg torque); low-flow precision dosing.',highlights:['Panel-mountable, 1 channel, 2 rollers SS304 (spring-loaded), engineering plastic head, 24V DC, imported stepper motor (10kg torque)','Low-flow precision dosing'],specs:{'OEM209 / WP110 OEM Pump Head':{'Category':'OEM Pump Head (Stepper Motor)','Max Speed':'—','Max Flow':'18 mL/min'}}},
+  {id:'C1P23',tier:'High End',model:'PP50 (Alpha / Master)',name:'PP50 (Alpha / Master) – 0.1–50 mL/min',category:'Dosing',tag:'Local Series Pump Drive',img:IMGS['cat1_p23'],thumbs:[IMGS['cat1_p23']],flowRate:'0.1–50 mL/min',speed:'160 rpm',weight:'—',top:false,desc:'Local Series Pump Drive. Stepper motor, LCD, bi-directional, 2 rollers, SS304 rotor/roller, engg. plastic head, ±0.5% accuracy, 8kg; Alpha = fixed run, Master = programmable (timer/volume/cyclic).',highlights:['Stepper motor, LCD, bi-directional, 2 rollers, SS304 rotor/roller, engg. plastic head, ±0.5% accuracy, 8kg','Alpha = fixed run, Master = programmable (timer/volume/cyclic)'],specs:{'PP50 (Alpha / Master)':{'Category':'Local Series Pump Drive','Max Speed':'160 rpm','Max Flow':'0.1–50 mL/min'}}},
+  {id:'C1P24',tier:'High End',model:'PP100 (Alpha / Master)',name:'PP100 (Alpha / Master) – 0.3–100 mL/min',category:'Dosing',tag:'Local Series Pump Drive',img:IMGS['cat1_p24'],thumbs:[IMGS['cat1_p24']],flowRate:'0.3–100 mL/min',speed:'180 rpm',weight:'—',top:false,desc:'Local Series Pump Drive. Stepper motor, LCD, bi-directional, 2 rollers, SS304 rotor/roller, engg. plastic head, ±0.5% accuracy, 8kg; Alpha = fixed run, Master = programmable.',highlights:['Stepper motor, LCD, bi-directional, 2 rollers, SS304 rotor/roller, engg. plastic head, ±0.5% accuracy, 8kg','Alpha = fixed run, Master = programmable'],specs:{'PP100 (Alpha / Master)':{'Category':'Local Series Pump Drive','Max Speed':'180 rpm','Max Flow':'0.3–100 mL/min'}}},
+  {id:'C1P25',tier:'High End',model:'PP300 (Alpha / Master)',name:'PP300 (Alpha / Master) – 0.1–300 mL/min',category:'Dosing',tag:'Local Series Pump Drive',img:IMGS['cat1_p25'],thumbs:[IMGS['cat1_p25']],flowRate:'0.1–300 mL/min',speed:'200 rpm',weight:'—',top:true,desc:'Local Series Pump Drive. Stepper motor, LCD, bi-directional, 2 rollers, SS304 rotor/roller, engg. plastic head, ±0.5% accuracy, 8kg; Alpha = fixed run, Master = programmable.',highlights:['Stepper motor, LCD, bi-directional, 2 rollers, SS304 rotor/roller, engg. plastic head, ±0.5% accuracy, 8kg','Alpha = fixed run, Master = programmable'],specs:{'PP300 (Alpha / Master)':{'Category':'Local Series Pump Drive','Max Speed':'200 rpm','Max Flow':'0.1–300 mL/min'}}},
+  {id:'C1P26',tier:'High End',model:'PP500 (Alpha / Master)',name:'PP500 (Alpha / Master) – 0.3–500 mL/min',category:'Dosing',tag:'Local Series Pump Drive',img:IMGS['cat1_p26'],thumbs:[IMGS['cat1_p26']],flowRate:'0.3–500 mL/min',speed:'250 rpm',weight:'—',top:false,desc:'Local Series Pump Drive. Stepper motor, LCD, bi-directional, 2 rollers, SS304 rotor/roller, engg. plastic head, ±0.5% accuracy, 8kg; Alpha = fixed run, Master = programmable.',highlights:['Stepper motor, LCD, bi-directional, 2 rollers, SS304 rotor/roller, engg. plastic head, ±0.5% accuracy, 8kg','Alpha = fixed run, Master = programmable'],specs:{'PP500 (Alpha / Master)':{'Category':'Local Series Pump Drive','Max Speed':'250 rpm','Max Flow':'0.3–500 mL/min'}}},
+  {id:'C1P27',tier:'High End',model:'PP1000 (Alpha / Master)',name:'PP1000 (Alpha / Master) – 0.1–1000 mL/min',category:'Dosing',tag:'Local Series Pump Drive',img:IMGS['cat1_p27'],thumbs:[IMGS['cat1_p27']],flowRate:'0.1–1000 mL/min',speed:'300 rpm',weight:'—',top:true,desc:'Local Series Pump Drive. Stepper motor, LCD, bi-directional, 2 rollers, SS304 rotor/roller, engg. plastic head, ±0.5% accuracy, 8kg; Alpha = fixed run, Master = programmable.',highlights:['Stepper motor, LCD, bi-directional, 2 rollers, SS304 rotor/roller, engg. plastic head, ±0.5% accuracy, 8kg','Alpha = fixed run, Master = programmable'],specs:{'PP1000 (Alpha / Master)':{'Category':'Local Series Pump Drive','Max Speed':'300 rpm','Max Flow':'0.1–1000 mL/min'}}},
+  {id:'C1P28',tier:'High End',model:'PP1800 (Alpha / Master)',name:'PP1800 (Alpha / Master) – 0.3–1800 mL/min',category:'Dosing',tag:'Local Series Pump Drive',img:IMGS['cat1_p28'],thumbs:[IMGS['cat1_p28']],flowRate:'0.3–1800 mL/min',speed:'350 rpm',weight:'—',top:false,desc:'Local Series Pump Drive. Stepper motor, LCD, bi-directional, 2 rollers, SS304 rotor/roller, engg. plastic head, ±0.5% accuracy, 8kg; Alpha = fixed run, Master = programmable.',highlights:['Stepper motor, LCD, bi-directional, 2 rollers, SS304 rotor/roller, engg. plastic head, ±0.5% accuracy, 8kg','Alpha = fixed run, Master = programmable'],specs:{'PP1800 (Alpha / Master)':{'Category':'Local Series Pump Drive','Max Speed':'350 rpm','Max Flow':'0.3–1800 mL/min'}}},
+  {id:'C1P29',tier:'High End',model:'PP2500 (Alpha / Master)',name:'PP2500 (Alpha / Master) – 0.1–2500 mL/min',category:'Dosing',tag:'Local Series Pump Drive',img:IMGS['cat1_p29'],thumbs:[IMGS['cat1_p29']],flowRate:'0.1–2500 mL/min',speed:'200 rpm',weight:'—',top:false,desc:'Local Series Pump Drive. Stepper motor, LCD, bi-directional, 2 rollers, SS304 rotor/roller, engg. plastic head, ±0.5% accuracy, 10kg; Alpha = fixed run, Master = programmable.',highlights:['Stepper motor, LCD, bi-directional, 2 rollers, SS304 rotor/roller, engg. plastic head, ±0.5% accuracy, 10kg','Alpha = fixed run, Master = programmable'],specs:{'PP2500 (Alpha / Master)':{'Category':'Local Series Pump Drive','Max Speed':'200 rpm','Max Flow':'0.1–2500 mL/min'}}},
+  {id:'C1P30',tier:'High End',model:'PP3500 (Alpha / Master)',name:'PP3500 (Alpha / Master) – 0.3–3500 mL/min',category:'Dosing',tag:'Local Series Pump Drive',img:IMGS['cat1_p30'],thumbs:[IMGS['cat1_p30']],flowRate:'0.3–3500 mL/min',speed:'250 rpm',weight:'—',top:false,desc:'Local Series Pump Drive. Stepper motor, LCD, bi-directional, 2 rollers, SS304 rotor/roller, engg. plastic head, ±0.5% accuracy, 10kg; Alpha = fixed run, Master = programmable.',highlights:['Stepper motor, LCD, bi-directional, 2 rollers, SS304 rotor/roller, engg. plastic head, ±0.5% accuracy, 10kg','Alpha = fixed run, Master = programmable'],specs:{'PP3500 (Alpha / Master)':{'Category':'Local Series Pump Drive','Max Speed':'250 rpm','Max Flow':'0.3–3500 mL/min'}}},
+  {id:'C1P31',tier:'High End',model:'PP4500 (Alpha / Master)',name:'PP4500 (Alpha / Master) – 0.1–4500 mL/min',category:'Dosing',tag:'Local Series Pump Drive',img:IMGS['cat1_p31'],thumbs:[IMGS['cat1_p31']],flowRate:'0.1–4500 mL/min',speed:'350 rpm',weight:'—',top:false,desc:'Local Series Pump Drive. Stepper motor, LCD, bi-directional, 2 rollers, SS304 rotor/roller, engg. plastic head, ±0.5% accuracy, 10kg; Alpha = fixed run, Master = programmable.',highlights:['Stepper motor, LCD, bi-directional, 2 rollers, SS304 rotor/roller, engg. plastic head, ±0.5% accuracy, 10kg','Alpha = fixed run, Master = programmable'],specs:{'PP4500 (Alpha / Master)':{'Category':'Local Series Pump Drive','Max Speed':'350 rpm','Max Flow':'0.1–4500 mL/min'}}},
+  {id:'C1P32',tier:'High End',model:'Multi-Head Transfer Pump (2-Head)',name:'Multi-Head Transfer Pump (2-Head) – —',category:'Transfer',tag:'Peristaltic Pump Drive – Transfer',img:IMGS['cat1_p32'],thumbs:[IMGS['cat1_p32']],flowRate:'—',speed:'—',weight:'—',top:false,desc:'Peristaltic Pump Drive – Transfer. Two cascaded pump heads on a single drive for simultaneous parallel transfer/dosing lines.',highlights:['Two cascaded pump heads on a single drive for simultaneous parallel transfer/dosing lines'],specs:{'Multi-Head Transfer Pump (2-Head)':{'Category':'Peristaltic Pump Drive – Transfer','Max Speed':'—','Max Flow':'—'}}},
+  {id:'C1P33',tier:'High End',model:'Multi-Head Transfer Pump (4-Head)',name:'Multi-Head Transfer Pump (4-Head) – —',category:'Transfer',tag:'Peristaltic Pump Drive – Transfer',img:IMGS['cat1_p33'],thumbs:[IMGS['cat1_p33']],flowRate:'—',speed:'—',weight:'—',top:false,desc:'Peristaltic Pump Drive – Transfer. Four cascaded pump heads on a single drive for simultaneous parallel transfer/dosing lines.',highlights:['Four cascaded pump heads on a single drive for simultaneous parallel transfer/dosing lines'],specs:{'Multi-Head Transfer Pump (4-Head)':{'Category':'Peristaltic Pump Drive – Transfer','Max Speed':'—','Max Flow':'—'}}},
+  {id:'C1P34',tier:'Premium',model:'LIPO 300 Liposuction Dosing Pump',name:'LIPO 300 Liposuction Dosing Pump – 0.0015–1140 mL/min',category:'Medical',tag:'Medical Infusion / Tumescent Pump',img:IMGS['cat1_p34'],thumbs:[IMGS['cat1_p34']],flowRate:'0.0015–1140 mL/min',speed:'0.1–300 rpm',weight:'—',top:false,desc:'Medical Infusion / Tumescent Pump. Tumescent anesthesia infiltration/infusion/irrigation pump; digital knob control, foot-switch controlled, <35W, IP31, RS485 (optional); includes foot pedal, 10m silicone tube, sterile infusion tubing.',highlights:['Tumescent anesthesia infiltration/infusion/irrigation pump','Digital knob control, foot-switch controlled, <35W, IP31, RS485 (optional)','Includes foot pedal, 10m silicone tube, sterile infusion tubing'],specs:{'LIPO 300 Liposuction Dosing Pump':{'Category':'Medical Infusion / Tumescent Pump','Max Speed':'0.1–300 rpm','Max Flow':'0.0015–1140 mL/min'}}},
+  {id:'C1P35',tier:'Premium',model:'PP-1000 Easy Fill (Standard Head – Media Dispenser)',name:'PP-1000 Easy Fill (Standard Head – Media Dispenser) – 1–500 mL/dose',category:'Filling',tag:'Peristaltic Filling / Dispensing Pump',img:IMGS['cat1_p35'],thumbs:[IMGS['cat1_p35']],flowRate:'1–500 mL/dose',speed:'—',weight:'—',top:false,desc:'Peristaltic Filling / Dispensing Pump. Programmable semi-automatic culture-media dispenser; single/multi/continuous dose modes, ±1% accuracy, foot-switch or timed delay, autoclavable silicone tubing, filling stand & nozzles.',highlights:['Programmable semi-automatic culture-media dispenser','Single/multi/continuous dose modes, ±1% accuracy, foot-switch or timed delay, autoclavable silicone tubing, filling stand & nozzles'],specs:{'PP-1000 Easy Fill (Standard Head – Media Dispenser)':{'Category':'Peristaltic Filling / Dispensing Pump','Max Speed':'—','Max Flow':'1–500 mL/dose'}}}
+];
+// PRODUCT DISPLAY NAME — format: "PP Model <name> (<flow rate>) – <Category> Series"
+const SERIES_LABEL={Dosing:'Dosing',Transfer:'Transfer',Filling:'Filling',Medical:'Medical',OEM:'OEM',PumpHead:'Pump Head'};
+function pName(p){
+  let base=p.model.replace(/^PP[\s-]?(\d)/i,'PP$1');                 // PP 500 / PP-1000 -> PP500 / PP1000
+  base=base.replace(/\s*\(\s*Alpha \/ Master\s*\)/i,' Alpha / Master');   // keep Alpha / Master
+  if(!/Multi-Head/i.test(base)) base=base.replace(/\s*\([^)]*\)/g,'');   // drop variant details in brackets (flow rate shown instead)
+  base=base.trim();
+  const flow=(p.flowRate||'').replace(/\s*\(max\)/i,'').trim();
+  const series=SERIES_LABEL[p.category]||p.category;
+  return 'PP Model '+base+(flow&&flow!=='—'?' ('+flow+')':'')+' – '+series+' Series';
+}
+const REVIEWS=[
+  {stars:5,text:'Perifill pumps have been running in our pharma plant for 2 years without a single issue. Accuracy is outstanding and the after-sales team is very responsive.',name:'Rajesh Sharma',role:'Production Manager, Mumbai'},
+  {stars:5,text:'We use PP500 Alpha for our lab dispensing. The digital knob control and flow calibration is incredibly precise — exactly what we needed for our research applications.',name:'Dr. Priya Nair',role:'Senior Researcher, Pune'},
+  {stars:5,text:'Excellent build quality and lifetime warranty gives us confidence. Our PP 1000 Easy Fill units are still running perfectly after 3 years of daily industrial use.',name:'Suresh Patel',role:'Plant Engineer, Ahmedabad'},
+  {stars:4,text:'Very good pumps for the price. Service team visited within 2 days when we had a tubing issue. Highly recommend for chemical dosing applications.',name:'Anita Verma',role:'Quality Head, Hyderabad'},
+  {stars:5,text:'The LIPO 300 has transformed our liposuction procedures — 60% more tumescence delivery per hour with complete contamination-free infusion.',name:'Dr. Mohan Das',role:'Cosmetic Surgeon, Chennai'},
+  {stars:5,text:'PP1000 Easy Fill touchscreen is perfect for our culture media dispensing lab. Easy to program, 9 preset memories, and GMP materials give us peace of mind.',name:'Kavita Joshi',role:'Microbiology Lab Manager, Delhi'},
+];
+
+const TRENDING=[
+  {id:'C1P13',model:'PP Model PP500 Alpha (1140 mL/min) – Transfer Series',lines:['Most chosen for pharma & chemical dosing','Digital control with ±0.5% accuracy']},
+  {id:'C1P8',model:'PP Model PP1000 Easy Fill (2280 mL/min) – Filling Series',lines:['Top pick for culture media & lab dispensing','Touch-screen control with programmable dispensing']},
+  {id:'C1P9',model:'PP Model PP1000 Easy Fill (6 LPM) – Filling Series',lines:['Industrial workhorse for high-volume filling','Distribution pump for fast, repeatable batches']},
+  {id:'C1P16',model:'PP Model PP500 Alpha (33 LPM) – Transfer Series',lines:['Fast bulk liquid transfer for production lines','Batch dispensing up to 33,000 mL/min']},
+  {id:'C1P34',model:'PP Model LIPO 300 (0.0015–1140 mL/min) – Medical Series',lines:['Precision tumescent infiltration for liposuction','Contamination-free infusion, only the tube touches fluid']},
+  {id:'C1P21',model:'PP Model OEM200 YZ35-13 Pump Head (12,000 mL/min) – OEM Series',lines:['Panel-mount integration for custom machines','Pump head & motor options for OEM builders']},
+];
+
+// PAGE ROUTING
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active'));
+  const el=document.getElementById('nav-'+name);
+  if(el) el.classList.add('active');
+  window.scrollTo(0,0);
+  if(name==='listing') renderListing();
+}
+
+function scrollToSection(id){
+  showPage('home');
+  setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:'smooth'}),100);
+}
+
+// PRODUCT DETAIL
+function showProductDetail(id){
+  const p=PRODUCTS.find(x=>x.id===id);
+  if(!p) return;
+  document.getElementById('detailPageTitle').textContent=pName(p);
+  document.getElementById('detailMainImg').innerHTML=`<img src="${p.img}" alt="${pName(p)}" id="detailMainImgEl">`;
+  document.getElementById('detailThumbs').innerHTML=p.thumbs.map((t,i)=>`
+    <div class="detail-thumb ${i===0?'selected':''}" onclick="selectThumb(this,'${t}')">
+      <img src="${t}" alt="view ${i+1}">
+    </div>`).join('');
+  document.getElementById('detailInfo').innerHTML=`
+    <div class="detail-badges">
+      <span class="badge badge-blue">${p.tag}</span>
+      <span class="badge badge-green">${p.category}</span>
+      <span class="badge badge-blue">±0.5% Accuracy</span>
+      <span class="badge badge-green">Lifetime Warranty</span>
+    </div>
+    <p class="detail-desc">${p.desc}</p>
+    <div class="detail-highlights"><h4>Key Features</h4>
+      ${p.highlights.map(h=>`<div class="highlight-item"><span>${h}</span></div>`).join('')}
+    </div>
+    <div class="detail-specs-mini">
+      <div class="spec-mini-item"><div class="label">Flow Rate</div><div class="value">${p.flowRate}</div></div>
+      <div class="spec-mini-item"><div class="label">Max Speed</div><div class="value">${p.speed}</div></div>
+      <div class="spec-mini-item"><div class="label">Display</div><div class="value">${getDisplayInfo(p)}</div></div>
+      <div class="spec-mini-item"><div class="label">Controls</div><div class="value">${getControlInfo(p)}</div></div>
+    </div>
+    <div class="detail-cta">
+      <a href="tel:+918652439097" class="btn-primary">📞 Call for Price</a>
+      <a href="https://wa.me/918652439097?text=Hello%2C%20I%20would%20like%20to%20enquire%20about%20your%20peristaltic%20pumps.%20Could%20you%20please%20share%20more%20details%3F" target="_blank" class="btn-secondary">💬 WhatsApp</a>
+    </div>`;
+  const cols=Object.keys(p.specs);
+  const rows=Object.keys(Object.values(p.specs)[0]);
+  let t=`<div class="spec-section"><h3>Technical Specifications</h3><div class="spec-table-wrap"><table class="spec-table"><thead><tr><th>Feature</th>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>`;
+  rows.forEach(row=>{
+    t+=`<tr><td><strong>${row}</strong></td>${cols.map(c=>{const v=(p.specs[c][row])||'—';const cls=v==='Yes'?'yes':v==='No'?'no':'';return`<td class="${cls}">${v}</td>`;}).join('')}</tr>`;
+  });
+  t+='</tbody></table></div></div>';
+  document.getElementById('specSection').innerHTML=t;
+  const others=PRODUCTS.filter(x=>x.id!==id);
+  document.getElementById('scrollProducts').innerHTML=others.map(op=>`
+    <div class="scroll-product-card product-card" onclick="showProductDetail('${op.id}')">
+      <div class="product-card-img"><img src="${op.img}" alt="${pName(op)}"></div>
+      <div class="product-card-body">
+        <div class="product-card-name" style="font-size:14px;">${pName(op)}</div>
+        <span class="btn-details" style="font-size:12px;padding:6px 14px;">View →</span>
+      </div>
+    </div>`).join('');
+  showPage('detail');
+}
+
+function selectThumb(el,src){
+  document.querySelectorAll('.detail-thumb').forEach(t=>t.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('detailMainImgEl').src=src;
+}
+
+function relatedStep(){
+  const t=document.getElementById('scrollProducts'),c=t.firstElementChild;
+  return c?c.getBoundingClientRect().width+parseFloat(getComputedStyle(t).columnGap||getComputedStyle(t).gap||18):0;
+}
+function relatedSlide(dir){
+  const v=document.getElementById('scrollProductsWrap');
+  if(!v)return;
+  const max=v.scrollWidth-v.clientWidth;
+  if(dir>0&&v.scrollLeft>=max-4) v.scrollTo({left:0,behavior:'smooth'});
+  else if(dir<0&&v.scrollLeft<=4) v.scrollTo({left:max,behavior:'smooth'});
+  else v.scrollBy({left:dir*relatedStep()*3,behavior:'smooth'});
+}
+
+function openImgLightbox(){
+  const mainImg=document.getElementById('detailMainImgEl');
+  if(!mainImg)return;
+  document.getElementById('imgLightboxImg').src=mainImg.src;
+  document.getElementById('imgLightboxImg').alt=mainImg.alt;
+  document.getElementById('imgLightbox').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeImgLightbox(){
+  document.getElementById('imgLightbox').classList.remove('open');
+  document.body.style.overflow='';
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeImgLightbox();});
+
+// HERO SLIDER — image on the right, product name + 2-line description on the left
+// ► HOW TO USE: put your images in the "images" folder, then list them below.
+//   src     = slide image (product photos with transparent background work best)
+//   product = name or ID of a product from the product listing. Name, 2-line description,
+//             link and alt text are all pulled from that product automatically.
+//             e.g. 'PP50', 'PP1000 (Alpha / Master)', 'LIPO 300', or an exact ID like 'C1P13'.
+//             If a name matches several products, the first match is used — use the ID or a more
+//             specific name (e.g. 'PP 500 Alpha (Batch Dispensing, 33 LPM)') to pick one exactly.
+//   mobile  = optional separate image for phones (leave '' to reuse src)
+//   title / desc / link / alt = optional overrides if you want different text for a slide
+//   link can be: 'listing' | 'about' | 'contact' | a product id | a full https:// URL
+const HERO_SLIDES=[
+  {src:'images/slider/1.png',mobile:'',product:'C1P26'},
+  {src:'images/slider/2.png',mobile:'',product:'C1P7'},
+  {src:'images/slider/3.png',mobile:'',product:'C1P13'},
+  {src:'images/slider/4.png',mobile:'',product:'C1P14'},
+  {src:'images/slider/5.png',mobile:'',product:'C1P8'},
+  {src:'images/slider/6.png',mobile:'',product:'C1P15'},
+  {src:'images/slider/7.png',mobile:'',product:'C1P16'},
+];
+// find a product in the listing by ID or by (part of) its name
+function heroFindProduct(ref){
+  if(!ref) return null;
+  const r=String(ref).trim().toLowerCase();
+  const byId=PRODUCTS.find(x=>x.id.toLowerCase()===r);
+  if(byId) return byId;
+  const norm=t=>String(t).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const q=norm(r);
+  return PRODUCTS.find(x=>norm(x.model)===q)||PRODUCTS.find(x=>norm(x.model).includes(q))||PRODUCTS.find(x=>norm(x.name).includes(q))||null;
+}
+// short description for a product, taken from the listing (first sentence is the category, so skip it)
+function heroDesc(p){
+  let d=p.desc||'';
+  const i=d.indexOf('. ');
+  if(i>-1) d=d.slice(i+2);
+  d=d.replace(/\.$/,'');
+  if(d.length>140){
+    d=d.slice(0,140);
+    let cut=d.lastIndexOf(',');
+    if(cut<70) cut=d.lastIndexOf(' ');
+    d=d.slice(0,cut);
+  }
+  return d+'.';
+}
+function heroResolve(s){
+  const p=heroFindProduct(s.product);
+  if(s.product&&!p) console.warn('HERO_SLIDES: no product found for',s.product);
+  return {
+    src:s.src,mobile:s.mobile||'',
+    title:s.title!==undefined?s.title:(p?pName(p):''),
+    desc:s.desc!==undefined?s.desc:(p?heroDesc(p):''),
+    alt:s.alt!==undefined?s.alt:(p?pName(p):''),
+    link:s.link!==undefined?s.link:(p?p.id:'')
+  };
+}
+let currentSlide=0;
+let slideTimer=null;
+const SLIDE_DURATION=7500;
+
+function heroClick(link){
+  if(!link) return;
+  if(/^https?:/i.test(link)) window.open(link,'_blank');
+  else if(['home','listing','about','contact'].includes(link)) showPage(link);
+  else showProductDetail(link);
+}
+function renderHero(){
+  const n=HERO_SLIDES.length;
+  document.getElementById('heroSlides').innerHTML=HERO_SLIDES.map(heroResolve).map((s,i)=>`
+    <div class="slide hero-img-slide ${i===0?'active':''}" id="slide-${i}" ${s.link?`onclick="heroClick('${s.link}')" style="cursor:pointer"`:''}>
+      <div class="slide-content">
+        ${s.title?`<h1>${s.title}</h1>`:''}
+        <p>${s.desc||''}</p>
+      </div>
+      <picture>
+        ${s.mobile?`<source media="(max-width:768px)" srcset="${s.mobile}">`:''}
+        <img src="${s.src}" alt="${s.alt||''}">
+      </picture>
+    </div>`).join('');
+  document.getElementById('slideDots').innerHTML=HERO_SLIDES.map((_,i)=>`<div class="dot ${i===0?'active':''}" onclick="goToSlide(${i})"></div>`).join('');
+  document.getElementById('slideNumTotal').textContent=String(n).padStart(2,'0');
+  const multi=n>1;
+  document.querySelectorAll('.hero-arrow,.slide-dots,.slide-counter').forEach(el=>el.style.display=multi?'':'none');
+  // swipe support
+  const hero=document.querySelector('.hero');let sx=0;
+  hero.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;},{passive:true});
+  hero.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50)heroStep(dx<0?1:-1);},{passive:true});
+}
+function goToSlide(n){
+  document.querySelectorAll('.hero-img-slide').forEach((s,i)=>s.classList.toggle('active',i===n));
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===n));
+  document.getElementById('slideNumCurrent').textContent=String(n+1).padStart(2,'0');
+  currentSlide=n;
+  startProgress();
+  startAuto();
+}
+function heroStep(d){const n=HERO_SLIDES.length;goToSlide((currentSlide+d+n)%n);}
+
+function startProgress(){
+  const bar=document.getElementById('heroProgress');
+  bar.style.transition='none';
+  bar.style.width='0';
+  setTimeout(()=>{bar.style.transition=`width ${SLIDE_DURATION}ms linear`;bar.style.width='100%';},30);
+}
+
+function nextSlide(){heroStep(1);}
+
+function startAuto(){
+  if(slideTimer) clearInterval(slideTimer);
+  if(HERO_SLIDES.length>1) slideTimer=setInterval(nextSlide,SLIDE_DURATION);
+}
+
+// HOT PRODUCTS SLIDER — 5 High End + 5 Imported, alternating (edit these ID lists to change the picks)
+const HOT_HIGHEND=['C1P25','C1P27','C1P26','C1P28','C1P29'];   // PP300, PP1000, PP500, PP1800, PP2500
+const HOT_IMPORTED=['C1P13','C1P8','C1P9','C1P16','C1P34'];     // PP500 Alpha, Easy Fill, 6 LPM, 33 LPM, LIPO 300
+function hotCard(p,range){
+  return `
+    <div class="product-card" onclick="showProductDetail('${p.id}')">
+      <div class="product-card-img">
+        <img src="${p.img}" alt="${pName(p)}" loading="lazy">
+        <span class="product-card-badge">${p.tag}</span>
+      </div>
+      <div class="product-card-body">
+        <span class="hot-range ${range==='High End'?'std':'imp'}">${range}</span>
+        <div class="product-card-name">${pName(p)}</div>
+        <div class="product-card-spec">Flow: ${p.flowRate}<br>Category: ${p.category}</div>
+        <div class="product-card-footer">
+          <span class="btn-details">Details →</span>
+          <span style="font-size:12px;color:var(--gray-text)">±0.5% Acc.</span>
+        </div>
+      </div>
+    </div>`;
+}
+let hotTimer=null;
+function hotPerView(){return parseFloat(getComputedStyle(document.getElementById('hotSlider')).getPropertyValue('--per'))||4;}
+function hotStep(){
+  const t=document.getElementById('hotTrack'),c=t.firstElementChild;
+  return c?c.getBoundingClientRect().width+parseFloat(getComputedStyle(t).columnGap||getComputedStyle(t).gap||20):0;
+}
+function hotSlide(dir){
+  const v=document.getElementById('hotViewport'),max=v.scrollWidth-v.clientWidth;
+  if(dir>0&&v.scrollLeft>=max-4) v.scrollTo({left:0});            // loop to start
+  else if(dir<0&&v.scrollLeft<=4) v.scrollTo({left:max});         // loop to end
+  else v.scrollBy({left:dir*hotStep()*Math.max(1,Math.floor(hotPerView()))});
+  hotAuto();
+}
+function hotUpdate(){
+  const v=document.getElementById('hotViewport'),step=hotStep(),n=document.getElementById('hotTrack').children.length;
+  const pages=Math.max(1,Math.ceil((v.scrollWidth-v.clientWidth)/(step*Math.max(1,Math.floor(hotPerView()))))+1);
+  const dots=document.getElementById('hotDots');
+  if(dots.children.length!==pages){
+    dots.innerHTML=Array.from({length:pages},(_,i)=>`<button aria-label="Go to slide ${i+1}" onclick="hotGo(${i})"></button>`).join('');
+  }
+  const max=v.scrollWidth-v.clientWidth;
+  const cur=max<=0?0:Math.round(v.scrollLeft/max*(pages-1));
+  [...dots.children].forEach((d,i)=>d.classList.toggle('active',i===cur));
+}
+function hotGo(i){
+  const v=document.getElementById('hotViewport'),pages=document.getElementById('hotDots').children.length;
+  v.scrollTo({left:(v.scrollWidth-v.clientWidth)*(pages>1?i/(pages-1):0)});
+  hotAuto();
+}
+function hotAuto(){
+  clearInterval(hotTimer); // auto-scroll disabled — navigation is manual (arrows/dots/swipe) only
+}
+function renderHotProducts(){
+  const find=id=>PRODUCTS.find(p=>p.id===id);
+  const std=HOT_HIGHEND.map(find).filter(Boolean),imp=HOT_IMPORTED.map(find).filter(Boolean);
+  const cards=[];                                    // alternate High End / Imported
+  for(let i=0;i<Math.max(std.length,imp.length);i++){
+    if(std[i]) cards.push(hotCard(std[i],'High End'));
+    if(imp[i]) cards.push(hotCard(imp[i],'Imported'));
+  }
+  document.getElementById('hotTrack').innerHTML=cards.join('');
+  const v=document.getElementById('hotViewport');
+  v.addEventListener('scroll',()=>{clearTimeout(v._t);v._t=setTimeout(hotUpdate,40);},{passive:true});
+  const sl=document.getElementById('hotSlider');
+  sl.addEventListener('mouseenter',()=>clearInterval(hotTimer));
+  sl.addEventListener('mouseleave',hotAuto);
+  sl.addEventListener('touchstart',()=>clearInterval(hotTimer),{passive:true});
+  window.addEventListener('resize',hotUpdate);
+  setTimeout(hotUpdate,200);
+  hotAuto();
+}
+
+// LISTING — enhanced multi-filter
+function getMaxFlow(p){
+  const raw=(p.flowRate||'').replace(/,/g,'');
+  // If string contains a standalone LPM value, extract it and convert to ml/min
+  const lpmMatch=raw.match(/([\d.]+)\s*lpm/i);
+  if(lpmMatch) return parseFloat(lpmMatch[1])*1000;
+  // Otherwise take the largest plain number (already in ml/min)
+  const nums=raw.match(/[\d.]+/g);
+  if(!nums) return 0;
+  return Math.max(...nums.map(Number));
+}
+function getDisplayType(p){
+  const d=(p.desc+p.name+p.model).toLowerCase();
+  if(/touch\s*screen|touchscreen|lcd touch/i.test(d)) return 'touch';
+  if(/led/i.test(d)) return 'led';
+  return 'lcd';
+}
+function getFirstVariantSpecs(p){
+  return (p.specs&&Object.values(p.specs)[0])||{};
+}
+function getDisplayInfo(p){
+  const s=getFirstVariantSpecs(p);
+  return s['Display']||getDisplayType(p).toUpperCase();
+}
+function getControlInfo(p){
+  const s=getFirstVariantSpecs(p);
+  const keys=['Control','External Control','Speed Control','Speed Mode'];
+  for(const k of keys){ if(s[k]) return s[k]; }
+  if(s['Programmable']) return s['Programmable']==='Yes'?'Programmable (Timer/Volume/Cyclic)':'Manual On/Off';
+  if(s['Direction']) return s['Direction'];
+  return 'Manual On/Off Control';
+}
+function getAppTags(p){
+  const d=(p.desc+p.highlights.join(' ')).toLowerCase();
+  const tags=[];
+  if(/pharma|medical|lipo|tumescent|infusion|sterile|gmp/i.test(d)) tags.push('pharma');
+  if(/lab|microb|culture media|agar|petri|research|reagent/i.test(d)) tags.push('lab');
+  if(/food|beverage|dairy|drink/i.test(d)) tags.push('food');
+  if(/industrial|chemical|ferment|admixture|coating|photovolt/i.test(d)) tags.push('industrial');
+  return tags;
+}
+function renderListing(){
+  let prods=[...PRODUCTS];
+  const tiers=['High End','Premium'].filter(t=>document.getElementById('f-'+t.toLowerCase().replace(/\s+/g,''))?.checked);
+  if(tiers.length) prods=prods.filter(p=>tiers.includes(p.tier));
+  const cats=['Dosing','Transfer','Filling','Medical','OEM','PumpHead'].filter(c=>document.getElementById('f-'+c.toLowerCase())?.checked);
+  if(cats.length) prods=prods.filter(p=>cats.includes(p.category));
+  const flowChecks={low:document.getElementById('fr-low')?.checked,mid:document.getElementById('fr-mid')?.checked,high:document.getElementById('fr-high')?.checked,ultra:document.getElementById('fr-ultra')?.checked};
+  if(Object.values(flowChecks).some(Boolean)){
+    prods=prods.filter(p=>{
+      const f=getMaxFlow(p);
+      return (flowChecks.low&&f<=500)||(flowChecks.mid&&f>500&&f<=3000)||(flowChecks.high&&f>3000&&f<=12000)||(flowChecks.ultra&&f>12000);
+    });
+  }
+  const dispChecks={touch:document.getElementById('fd-touch')?.checked,led:document.getElementById('fd-led')?.checked,lcd:document.getElementById('fd-lcd')?.checked};
+  if(Object.values(dispChecks).some(Boolean)){
+    prods=prods.filter(p=>{const dt=getDisplayType(p);return dispChecks[dt];});
+  }
+  const appChecks={pharma:document.getElementById('fa-pharma')?.checked,lab:document.getElementById('fa-lab')?.checked,food:document.getElementById('fa-food')?.checked,industrial:document.getElementById('fa-industrial')?.checked};
+  if(Object.values(appChecks).some(Boolean)){
+    prods=prods.filter(p=>{const tags=getAppTags(p);return Object.entries(appChecks).some(([k,v])=>v&&tags.includes(k));});
+  }
+  const q=(document.getElementById('f-search')?.value||'').toLowerCase().trim();
+  if(q) prods=prods.filter(p=>(p.model+p.name+pName(p)+p.desc+p.category+p.tag).toLowerCase().includes(q));
+  const sort=document.getElementById('sortSelect')?.value||'';
+  if(sort==='name') prods.sort((a,b)=>pName(a).localeCompare(pName(b)));
+  else if(sort==='flow-asc') prods.sort((a,b)=>getMaxFlow(a)-getMaxFlow(b));
+  else if(sort==='flow-desc') prods.sort((a,b)=>getMaxFlow(b)-getMaxFlow(a));
+  const activeCount=tiers.length+cats.length+Object.values(flowChecks).filter(Boolean).length+Object.values(dispChecks).filter(Boolean).length+Object.values(appChecks).filter(Boolean).length+(q?1:0);
+  document.getElementById('listingCount').innerHTML=`Showing <strong>${prods.length}</strong> of ${PRODUCTS.length} products`+(activeCount?` <span style="color:var(--blue-mid);font-size:12px;">(${activeCount} filter${activeCount>1?'s':''} active)</span>`:'');
+  document.getElementById('listingGrid').innerHTML=prods.length?prods.map(p=>`
+    <div class="product-card" onclick="showProductDetail('${p.id}')">
+      <div class="product-card-img">
+        <img src="${p.img}" alt="${pName(p)}">
+        <span class="product-card-badge">${p.tag}</span>
+      </div>
+      <div class="product-card-body">
+        <div class="product-card-name">${pName(p)}</div>
+        <div class="product-card-spec">Flow: ${p.flowRate}<br>${p.category}</div>
+        <span class="btn-details">View Details &rarr;</span>
+      </div>
+    </div>`).join(''):`<div style="grid-column:1/-1;text-align:center;padding:48px;color:var(--gray-text);"><div style="font-size:40px;margin-bottom:12px;">&#128269;</div><p style="font-size:15px;margin-bottom:4px;">No products match your filters.</p><button onclick="resetFilters()" style="margin-top:16px;padding:10px 22px;background:var(--blue-mid);color:white;border:none;border-radius:6px;cursor:pointer;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:14px;">Clear Filters</button></div>`;
+}
+
+function resetFilters(){
+  ['f-highend','f-premium','f-dosing','f-transfer','f-filling','f-medical','f-oem','f-pumphead','fr-low','fr-mid','fr-high','fr-ultra','fd-touch','fd-led','fd-lcd','fa-pharma','fa-lab','fa-food','fa-industrial'].forEach(id=>{const el=document.getElementById(id);if(el)el.checked=false;});
+  document.getElementById('sortSelect').value='';
+  const fs=document.getElementById('f-search');if(fs)fs.value='';
+  renderListing();
+}
+
+// TOP INDUSTRIES — 3 columns, maximum 24 (extra entries are ignored)
+const INDUSTRIES=[
+  ['💊','Pharma Industries','Precision dosing for drug manufacturing'],
+  ['🧬','Biotech Labs','Sterile fluid transfer & cell culture'],
+  ['🍔','Food & Beverage','Hygienic filling & beverage dispensing'],
+  ['⚗️','Chemical Plants','Corrosion-resistant chemical metering'],
+  ['🔬','Research Institutes','Lab-scale dispensing & analysis'],
+  ['💧','Water Treatment','Chemical dosing for water purification'],
+  ['🧴','Cosmetics Mfg.','Gentle filling of creams & serums'],
+  ['🥛','Dairy Industry','Sanitary milk & dairy product filling'],
+  ['🏥','Hospitals & Medical','Accurate infusion & medical fluid dosing'],
+  ['🧪','Diagnostics & Reagents','Contamination-free reagent dispensing'],
+  ['🎨','Paints & Coatings','Metering of pigments, resins & additives'],
+  ['🌾','Agrochemicals','Fertilizer & pesticide formulation dosing'],
+  ['🏗️','Construction Chemicals','Admixture dosing for concrete & grouts'],
+  ['🧵','Textile & Dyeing','Dye, chemical & finishing agent dosing'],
+  ['🛢️','Oil & Lubricants','Additive blending & lubricant filling'],
+  ['☀️','Solar & Photovoltaic','Coating & paste dispensing for solar cells'],
+  ['🍺','Breweries & Distilleries','Gentle transfer for beer, wine & spirits'],
+  ['🍬','Confectionery & Bakery','Syrup, flavour & cream depositing'],
+  ['🧃','Juices & Soft Drinks','Concentrate dosing & bottle filling'],
+  ['🌿','Ayurveda & Herbal','Extract, syrup & tincture filling'],
+  ['🧼','Detergents & Cleaning','Surfactant & fragrance metering'],
+  ['🖨️','Printing & Inks','Ink, solvent & dye circulation'],
+  ['⚡','Batteries & Electronics','Electrolyte & adhesive dispensing'],
+  ['🐟','Aquaculture & Fisheries','Water conditioner & nutrient dosing'],
+];
+// TOP CLIENTS - exactly 12 shown (4 columns x 3 rows). Format: [image, name, city]
+// DUMMY data - replace each entry. image: path like 'images/client1.webp' (leave '' to show a placeholder).
+const CLIENTS=[
+  ['','Client Name 1','City Name'],
+  ['','Client Name 2','City Name'],
+  ['','Client Name 3','City Name'],
+  ['','Client Name 4','City Name'],
+  ['','Client Name 5','City Name'],
+  ['','Client Name 6','City Name'],
+  ['','Client Name 7','City Name'],
+  ['','Client Name 8','City Name'],
+  ['','Client Name 9','City Name'],
+  ['','Client Name 10','City Name'],
+  ['','Client Name 11','City Name'],
+  ['','Client Name 12','City Name']
+];
+function clientPlaceholder(name){
+  const ini=name.replace(/[^A-Za-z0-9 ]/g,'').split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'C';
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8f4ff"/><stop offset="1" stop-color="#d6e8fb"/></linearGradient></defs><rect width="400" height="300" fill="url(#g)"/><text x="200" y="175" text-anchor="middle" font-family="Arial,sans-serif" font-size="96" font-weight="700" fill="#2266c2" opacity=".55">${ini}</text></svg>`;
+  return 'data:image/svg+xml;utf8,'+encodeURIComponent(svg);
+}
+function renderClients(){
+  document.getElementById('topClientsGrid').innerHTML=CLIENTS.slice(0,12).map(c=>`
+    <div class="topclient-card">
+      <div class="topclient-img"><img src="${c[0]||clientPlaceholder(c[1])}" alt="${c[1]}" loading="lazy"></div>
+      <div class="topclient-body">
+        <div class="topclient-name">${c[1]}</div>
+        <div class="topclient-city">${c[2]}</div>
+      </div>
+    </div>`).join('');
+}
+
+function renderIndustries(){
+  document.getElementById('industriesGrid').innerHTML=INDUSTRIES.slice(0,24).map(i=>`
+    <div class="client-logo">
+      <div class="client-logo-icon">${i[0]}</div>
+      <div class="client-logo-text">
+        <div class="client-logo-name">${i[1]}</div>
+        <div class="client-logo-desc">${i[2]}</div>
+      </div>
+    </div>`).join('');
+}
+
+// REVIEWS
+function renderReviews(){
+  const d=[...REVIEWS,...REVIEWS];
+  document.getElementById('reviewsTrack').innerHTML=d.map(r=>`
+    <div class="review-card">
+      <div class="review-stars">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</div>
+      <p class="review-text">"${r.text}"</p>
+      <div class="review-author">
+        <div class="review-avatar">${r.name[0]}</div>
+        <div class="review-author-info">
+          <div class="name">${r.name}</div>
+          <div class="role">${r.role}</div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+// TRENDING
+function renderTrending(){
+  document.getElementById('trendingGrid').innerHTML=TRENDING.map((t,i)=>`
+    <div class="trending-card" onclick="showProductDetail('${t.id}')">
+      <div class="trending-rank">${i+1}</div>
+      <div class="trending-info"><h4>${t.model}</h4><p>${t.lines[0]}</p><p>${t.lines[1]}</p></div>
+    </div>`).join('');
+}
+
+// FEATURE ANIMATION
+function initFeatureAnim(){
+  const obs=new IntersectionObserver(entries=>{
+    entries.forEach((e,i)=>{if(e.isIntersecting)setTimeout(()=>e.target.classList.add('visible'),i*110);});
+  },{threshold:.12});
+  document.querySelectorAll('.feature-card').forEach(el=>obs.observe(el));
+}
+
+function toggleMobile(){document.getElementById('mobileMenu').classList.toggle('open');}
+
+const ENQUIRY_EMAIL= 'syntaxerror1972@gmail.com';//'perifillandflowtechnology@gmail.com'; // ← change this to redirect where enquiries land
+function submitEnquiry(){
+  const name=document.getElementById('cf-name').value.trim();
+  const phone=document.getElementById('cf-phone').value.trim();
+  const email=document.getElementById('cf-email').value.trim();
+  const product=document.getElementById('cf-product').value;
+  const msg=document.getElementById('cf-message').value.trim();
+  const honey=document.getElementById('cf-honey').value; // spam-bot trap, stays empty for real users
+  if(!name||!phone||!msg){alert('Please fill in Name, Phone and Message.');return;}
+  if(honey){return;} // silently drop bot submissions
+
+  const btn=document.querySelector('.btn-submit');
+  const originalLabel=btn.textContent;
+  btn.disabled=true; btn.textContent='Sending…';
+
+  const payload={
+    name, phone, email: email||'Not provided', product: product||'Not specified', message: msg,
+    _subject: `New Enquiry from Website — ${name}`,
+    _template: 'table',
+    _captcha: 'false'
+  };
+
+  fetch(`https://formsubmit.co/ajax/${ENQUIRY_EMAIL}`,{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Accept':'application/json'},
+    body:JSON.stringify(payload)
+  })
+  .then(res=>{ if(!res.ok) throw new Error('Request failed'); return res.json(); })
+  .then(()=>{
+    document.getElementById('formSuccess').style.display='block';
+    document.getElementById('cf-name').value='';
+    document.getElementById('cf-phone').value='';
+    document.getElementById('cf-email').value='';
+    document.getElementById('cf-product').value='';
+    document.getElementById('cf-message').value='';
+  })
+  .catch(()=>{
+    alert('Sorry, something went wrong sending your enquiry. Please try again, or contact us directly via phone/WhatsApp/email.');
+  })
+  .finally(()=>{ btn.disabled=false; btn.textContent=originalLabel; });
+}
+
+// INIT
+renderHero();
+// ===== VIDEO CAROUSEL — one video at a time, left/right arrows =====
+// Replace each `id` with your YouTube video ID (the part after youtube.com/watch?v=).
+// Videos 2, 3 and 4 are DUMMY links for now (they reuse video 1) - replace them.
+const VIDEOS=[
+  {id:'XEhsJic1kZc',title:'Perifill Product Demo'},
+  {id:'XEhsJic1kZc',title:'Video 2'},   // DUMMY - replace id
+  {id:'XEhsJic1kZc',title:'Video 3'},   // DUMMY - replace id
+  {id:'XEhsJic1kZc',title:'Video 4'}    // DUMMY - replace id
+];
+let vidIndex=0;
+function renderVideos(){
+  const v=VIDEOS[vidIndex];
+  // Only the active video is mounted, so changing slides stops the previous one.
+  document.getElementById('videoStage').innerHTML=
+    `<iframe src="https://www.youtube.com/embed/${v.id}?rel=0" title="${v.title}" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe>`;
+  document.getElementById('vidCaption').textContent=v.title;
+  document.getElementById('vidCounter').textContent=`${vidIndex+1} / ${VIDEOS.length}`;
+  document.getElementById('vidDots').innerHTML=VIDEOS.map((_,i)=>`<button class="${i===vidIndex?'active':''}" onclick="vidGo(${i})" aria-label="Show video ${i+1}"></button>`).join('');
+}
+function vidGo(i){vidIndex=i;renderVideos();}
+function vidStep(d){vidGo((vidIndex+d+VIDEOS.length)%VIDEOS.length);}
+
+renderHotProducts();
+renderVideos();
+renderReviews();
+renderIndustries();
+renderClients();
+renderTrending();
+renderListing();
+setTimeout(initFeatureAnim,300);
+startProgress();
+startAuto();
+</script>
+<footer class="site-footer">
+  <div class="footer-inner">
+
+    <!-- Brand + Contact -->
+    <div class="footer-brand">
+      <div class="footer-logo">Perifill &amp; <span>Flow Technology</span></div>
+      <p>Trusted <strong>supplier and manufacturer</strong> of high-performance peristaltic pumps, dosing systems, and flow technology solutions for industrial, pharmaceutical, and water-treatment applications across India.</p>
+      <div class="footer-contact-line">
+        <div class="fc-icon">📍</div>
+        <span>Building No. B-10, Unit No.-106, 1st Floor, Parasnath Complex, Dapode Road, Ovali, Behind Sai Shruti Hotel, Bhiwandi - 421302, Dist. Thane, Maharashtra.</span>
+      </div>
+      <div class="footer-contact-line">
+        <div class="fc-icon">📞</div>
+        <a href="tel:+918652439097"> 8652439097/8928739097</a>
+      </div>
+      <div class="footer-contact-line">
+        <div class="fc-icon">✉️</div>
+        <a href="mailto:perifillandflowtechnology@gmail.com">perifillandflowtechnology@gmail.com</a>&nbsp;/&nbsp;<a href="mailto:info@perifillandflowtechnology.com">info@perifillandflowtechnology.com</a>
+      </div>
+      <div class="footer-contact-line">
+        <div class="fc-icon">🌐</div>
+        <a href="https://www.peristalticpumps.com" target="_blank">peristalticpumps.com (IndiaMART)</a>
+      </div>
+      <div class="footer-social">
+        <a href="https://wa.me/918652439097?text=Hello%2C%20I%20would%20like%20to%20enquire%20about%20your%20peristaltic%20pumps.%20Could%20you%20please%20share%20more%20details%3F" target="_blank" title="WhatsApp">
+          <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        </a>
+        <a href="mailto:perifillandflowtechnology@gmail.com" title="Email">
+          <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <ul>
+        <li><a onclick="showPage('home')">Home</a></li>
+        <li><a onclick="showPage('about')">About Us</a></li>
+        <li><a onclick="showPage('listing')">All Products</a></li>
+        <li><a onclick="showPage('contact')">Contact Us</a></li>
+      </ul>
+    </div>
+
+    <!-- Products -->
+    <div class="footer-col">
+      <h4>Products</h4>
+      <ul>
+        <li><a onclick="showPage('listing')">Peristaltic Pumps</a></li>
+        <li><a onclick="showPage('listing')">Dosing Systems</a></li>
+        <li><a onclick="showPage('listing')">Pump Tubes &amp; Parts</a></li>
+        <li><a onclick="showPage('listing')">OEM Solutions</a></li>
+        <li><a onclick="showPage('contact')">Pan India Sales &amp; Service</a></li>
+      </ul>
+    </div>
+
+    <!-- Support -->
+    <div class="footer-col">
+      <h4>Support</h4>
+      <ul>
+        <li><a onclick="showPage('contact')">Send an Enquiry</a></li>
+        <li><a href="tel:+918652439097">Call Us</a></li>
+        <li><a href="https://wa.me/918652439097?text=Hello%2C%20I%20would%20like%20to%20enquire%20about%20your%20peristaltic%20pumps.%20Could%20you%20please%20share%20more%20details%3F" target="_blank">WhatsApp Chat</a></li>
+        <li><a onclick="showPage('about')">Our Story</a></li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- Bottom bar -->
+  <div class="footer-bottom" style="padding-left:0;padding-right:0;max-width:1200px;margin:40px auto 0">
+    <p>© 2025 Perifill &amp; Flow Technology. All rights reserved.</p>
+    <div class="footer-badges">
+      <span class="footer-badge">Made in India</span>
+      <span class="footer-badge">ISO Certified</span>
+      <span class="footer-badge">Pan-India Delivery</span>
+      <span class="footer-badge">Pan India Sales &amp; Service</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ── MOBILE FILTER FAB ── -->
+<button class="filter-fab" id="filterFab" onclick="openFilterDrawer()">
+  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M4 6h16M7 12h10M10 18h4"/><path d="M4 6h16M7 12h10M10 18h4" stroke="white" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+  Filters
+  <span class="filter-fab-badge" id="fabBadge"></span>
+</button>
+
+<!-- Overlay -->
+<div class="filter-overlay" id="filterOverlay" onclick="closeFilterDrawer()"></div>
+
+<!-- Drawer -->
+<div class="filter-drawer" id="filterDrawer">
+  <div class="filter-drawer-handle"></div>
+  <div class="filter-drawer-header">
+    <span class="filter-drawer-title">Filter Products</span>
+    <button class="filter-drawer-close" onclick="closeFilterDrawer()">✕</button>
+  </div>
+  <div class="filter-drawer-body" id="filterDrawerBody">
+    <!-- Populated dynamically from desktop panel -->
+  </div>
+  <div class="filter-drawer-footer">
+    <button class="btn-reset-mob" onclick="resetFilters();updateFabBadge()">Reset</button>
+    <button class="btn-apply" onclick="closeFilterDrawer()">Show Results</button>
+  </div>
+</div>
+
+<script>
+// ── MOBILE FILTER DRAWER ──
+function openFilterDrawer(){
+  // Clone desktop filter panel content into drawer
+  const src = document.querySelector('.filter-panel-inner');
+  const dest = document.getElementById('filterDrawerBody');
+  if(src && dest){
+    dest.innerHTML = src.innerHTML;
+    // Sync drawer checkboxes/selects FROM the desktop panel state
+    syncDrawerFromDesktop();
+    // Live-bind drawer inputs to re-render listing
+    dest.querySelectorAll('input,select').forEach(el=>{
+      el.addEventListener('change', ()=>{
+        syncDesktopFromDrawer();
+        renderListing();
+        updateFabBadge();
+      });
+    });
+    // Hide the reset button inside cloned content (we have our own)
+    dest.querySelectorAll('.filter-reset').forEach(b=>b.style.display='none');
+    dest.querySelectorAll('.filter-title').forEach(t=>t.style.display='none');
+  }
+  const overlay = document.getElementById('filterOverlay');
+  const drawer = document.getElementById('filterDrawer');
+  overlay.classList.add('open');
+  document.body.style.overflow='hidden';
+  requestAnimationFrame(()=>{
+    overlay.classList.add('visible');
+    drawer.classList.add('open');
+  });
+}
+
+function closeFilterDrawer(){
+  const overlay = document.getElementById('filterOverlay');
+  const drawer = document.getElementById('filterDrawer');
+  overlay.classList.remove('visible');
+  drawer.classList.remove('open');
+  document.body.style.overflow='';
+  setTimeout(()=>overlay.classList.remove('open'), 350);
+}
+
+// Sync drawer checkboxes/selects to match current desktop filter state
+function syncDrawerFromDesktop(){
+  const dest = document.getElementById('filterDrawerBody');
+  if(!dest) return;
+  const ids=['f-dosing','f-transfer','f-filling','f-medical','f-oem','f-pumphead','fr-low','fr-mid','fr-high','fr-ultra','fd-touch','fd-led','fd-lcd','fa-pharma','fa-lab','fa-food','fa-industrial','sortSelect','f-search'];
+  ids.forEach(id=>{
+    const src=document.getElementById(id);
+    const dst=dest.querySelector('#'+id);
+    if(!src||!dst) return;
+    if(src.type==='checkbox') dst.checked=src.checked;
+    else dst.value=src.value;
+  });
+}
+
+// Sync desktop filter inputs from drawer state, then re-render
+function syncDesktopFromDrawer(){
+  const dest = document.getElementById('filterDrawerBody');
+  if(!dest) return;
+  const ids=['f-dosing','f-transfer','f-filling','f-medical','f-oem','f-pumphead','fr-low','fr-mid','fr-high','fr-ultra','fd-touch','fd-led','fd-lcd','fa-pharma','fa-lab','fa-food','fa-industrial','sortSelect','f-search'];
+  ids.forEach(id=>{
+    const dst=dest.querySelector('#'+id);
+    const src=document.getElementById(id);
+    if(!src||!dst) return;
+    if(src.type==='checkbox') src.checked=dst.checked;
+    else src.value=dst.value;
+  });
+}
+
+function updateFabBadge(){
+  const activeCount=[...document.querySelectorAll('.filter-panel-inner input[type=checkbox]')].filter(el=>el.checked).length
+    + (document.getElementById('sortSelect')?.value?1:0)
+    + (document.getElementById('f-search')?.value?.trim()?1:0);
+  const badge=document.getElementById('fabBadge');
+  if(!badge) return;
+  if(activeCount>0){
+    badge.textContent=activeCount;
+    badge.classList.add('visible');
+  } else {
+    badge.classList.remove('visible');
+  }
+}
+
+// Watch desktop filter changes to keep badge in sync
+document.addEventListener('change', e=>{
+  if(e.target.closest('.filter-panel-inner')) updateFabBadge();
+});
+// Handle swipe-to-close on drawer
+(function(){
+  let startY=0, startT=0;
+  const drawer=document.getElementById('filterDrawer');
+  drawer.addEventListener('touchstart',e=>{startY=e.touches[0].clientY;startT=Date.now();},{passive:true});
+  drawer.addEventListener('touchend',e=>{
+    const dy=e.changedTouches[0].clientY-startY;
+    const dt=Date.now()-startT;
+    if(dy>70&&dt<350) closeFilterDrawer();
+  },{passive:true});
+})();
+
+// Patch resetFilters to also update badge
+const _origReset = resetFilters;
+window.resetFilters = function(){
+  _origReset();
+  updateFabBadge();
+};
+</script>
+  <div class="img-lightbox" id="imgLightbox" onclick="if(event.target===this)closeImgLightbox()">
+    <button class="img-lightbox-close" onclick="closeImgLightbox()" aria-label="Close">&times;</button>
+    <img class="img-lightbox-img" id="imgLightboxImg" src="" alt="">
+  </div>
+</body>
+</html>
