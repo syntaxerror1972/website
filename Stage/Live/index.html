@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>About Us | Perifill and Flow Technology</title>
+<title>Perifill and Flow Technology</title>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
@@ -23,9 +23,9 @@
       <div class="nt-line"><b>&ldquo;Easy Fill - Easy Flow&rdquo;</b> Peristaltic Liquid Transfer, Dosing, Dispensing, Filling Made Smart, Simple, Intelligent</div>
     </div>
     <div class="nav-links">
-      <a onclick="showPage('home')" id="nav-home">Home</a>
+      <a onclick="showPage('home')" class="active" id="nav-home">Home</a>
       <a onclick="showPage('listing')" id="nav-listing">Products</a>
-      <a onclick="showPage('about')" class="active" id="nav-about">About Us</a>
+      <a onclick="showPage('about')" id="nav-about">About Us</a>
       <a onclick="showPage('contact')" id="nav-contact">Contact Us</a>
     </div>
     <div class="nav-phones">
@@ -55,169 +55,179 @@
 </div>
 
 
-<div class="page active" id="page-about">
+<div class="page active" id="page-home">
 
-  <!-- Header -->
-  <div class="about-page-header">
-    <div class="section-tag" style="-webkit-text-fill-color:rgba(255,255,255,.6);background:none;margin-bottom:12px;">🏭 Who We Are</div>
-    <h1>About Perifill & Flow Technology</h1>
-    <p>From Lab to Production — Intelligent Peristaltic Pump Solutions across India.</p>
-  </div>
+  <!-- FULLSCREEN HERO SLIDER -->
+  <section class="hero">
 
-  <!-- Main Content -->
-  <section class="section about-section">
+    <!-- Slides, dots, counter and arrows are generated from HERO_SLIDES (see script) -->
+    <div id="heroSlides"></div>
+    <button class="hero-arrow prev" onclick="heroStep(-1)" aria-label="Previous slide">&#10094;</button>
+    <button class="hero-arrow next" onclick="heroStep(1)" aria-label="Next slide">&#10095;</button>
+    <div class="slide-dots" id="slideDots"></div>
+    <div class="slide-counter">
+      <span class="slide-num-current" id="slideNumCurrent">01</span>
+      <span style="opacity:.3;font-size:20px">—</span>
+      <span class="slide-num-total" id="slideNumTotal">01</span>
+    </div>
+
+    <!-- Scroll hint -->
+    <div class="scroll-hint" onclick="document.getElementById('hot-section').scrollIntoView({behavior:'smooth'})">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+      SCROLL
+    </div>
+
+    <!-- Progress bar -->
+    <div class="hero-progress" id="heroProgress"></div>
+  </section>
+
+  <!-- PRODUCT CATEGORIES -->
+  <section class="section" id="categories-section" style="display:none"><!-- hidden for now: remove style="display:none" to show -->
     <div class="section-inner">
-
-      <!-- Intro Banner -->
-      <div class="about-intro-banner">
-        <div class="about-intro-tag">Easy Fill · Easy Flow · Pure Fill · Precise Fill</div>
-        <p>PERIFILL AND FLOW TECHNOLOGY is a leading manufacturer of intelligent peristaltic pump systems, offering comprehensive solutions for precision media filling, dosing, and liquid transfer. Our facility integrates full-scale R&D with advanced electronic and mechanical assembly to deliver industry-leading reliability. Committed to maximising value, we provide a <strong>lifetime warranty</strong> and rapid after-sales service — ensuring your filling processes remain <em>smart, simple, and seamless</em>.</p>
+      <div style="text-align:center;margin-bottom:40px;">
+        <div class="section-tag">Browse by Category</div>
+        <h2 class="section-title">Product Categories</h2>
       </div>
-
-      <!-- Stats Row -->
-      <div class="about-stats-row">
-        <div class="about-stat">
-          <div class="s-num">5000+</div>
-          <div class="s-label">Clients Served</div>
-        </div>
-        <div class="about-stat">
-          <div class="s-num">20+</div>
-          <div class="s-label">Years of Excellence</div>
-        </div>
-        <div class="about-stat">
-          <div class="s-num">1 ml/hr</div>
-          <div class="s-label">Minimum Flow</div>
-        </div>
-        <div class="about-stat">
-          <div class="s-num">100 LPM</div>
-          <div class="s-label">Maximum Flow</div>
-        </div>
+      <div class="cat-grid">
+        <div class="cat-card" onclick="openCategory('transfer')"><div class="cat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13"/><path d="M14 4.5L17.5 8 14 11.5"/><path d="M20 16H7"/><path d="M10 12.5L6.5 16l3.5 3.5"/></svg></div><div class="cat-name">Liquid Transfer Pumps</div><span class="cat-link">View Products →</span></div>
+        <div class="cat-card" onclick="openCategory('filling')"><div class="cat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2.5h6"/><path d="M10 2.5v3.2c0 .8-.4 1.5-1 2L7.6 9c-.6.5-1 1.3-1 2.1V20a1.5 1.5 0 0 0 1.5 1.5h7.8a1.5 1.5 0 0 0 1.5-1.5v-8.9c0-.8-.4-1.6-1-2.1L15 7.7c-.6-.5-1-1.2-1-2V2.5"/><path d="M6.6 13.5h10.8"/><path d="M12 15.8c-.9 1.1-1.4 1.9-1.4 2.5a1.4 1.4 0 0 0 2.8 0c0-.6-.5-1.4-1.4-2.5z"/></svg></div><div class="cat-name">Programmable Liquid Filling Pumps</div><span class="cat-link">View Products →</span></div>
+        <div class="cat-card" onclick="openCategory('oem')"><div class="cat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.8"/></svg></div><div class="cat-name">OEM Pump Heads</div><span class="cat-link">View Products →</span></div>
+        <div class="cat-card" onclick="openCategory('medical')"><div class="cat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="13" rx="2.5"/><path d="M12 6v5M9.5 8.5h5"/><path d="M12 15.5v3"/><path d="M12 18.5c0 1.7 1.3 3 3 3h2.5"/></svg></div><div class="cat-name">Liposuction Tumescent Infiltration Pump</div><span class="cat-link">View Products →</span></div>
+        <div class="cat-card" onclick="openCategory('syringe')"><div class="cat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2.5l3.5 3.5"/><path d="M19.8 4.2l-3 3"/><path d="M16.8 7.2l-9.4 9.4-3.2-3.2 9.4-9.4"/><path d="M13.6 4l6.4 6.4"/><path d="M5.8 15l-3.3 3.3"/><path d="M9 9.8l1.6 1.6M11.2 7.6l1.6 1.6"/></svg></div><div class="cat-name">Syringe Pumps</div><span class="cat-link">View Products →</span></div>
+        <div class="cat-card" onclick="openCategory('tubing')"><div class="cat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M6.5 17c0-1.4 1.1-2.5 2.5-2.5s2.5 1.1 2.5 2.5"/><path d="M15 17v-6a5 5 0 0 1 5-5h1.5"/><path d="M11.5 17v-6a8.5 8.5 0 0 1 8.5-8.5h1.5"/><path d="M3 17h3.5M11.5 17H15"/></svg></div><div class="cat-name">Chemical Resistant Tubing</div><span class="cat-link">View Products →</span></div>
+        <div class="cat-card" onclick="openCategory('nozzle')"><div class="cat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2.5" width="8" height="5" rx="1.2"/><path d="M9.5 7.5h5l-1 4.5h-3z"/><path d="M11.2 12h1.6v4.5h-1.6z"/><path d="M12 18.6c-.9 1.1-1.4 1.8-1.4 2.4a1.4 1.4 0 0 0 2.8 0c0-.6-.5-1.3-1.4-2.4z"/></svg></div><div class="cat-name">Liquid Filling Nozzles</div><span class="cat-link">View Products →</span></div>
+        <div class="cat-card" onclick="openCategory('handgun')"><div class="cat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5h13a2 2 0 0 1 2 2v1.5H3z"/><path d="M18 9.5h3.5"/><path d="M8.5 12l-1.8 8.5h3.6L12 12"/><path d="M12.5 12c0 1.6.9 2.5 2.3 2.5"/><path d="M5 8.5V6.5h5v2"/></svg></div><div class="cat-name">Handgun/Hand Dispenser</div><span class="cat-link">View Products →</span></div>
       </div>
-
-      <!-- Two Column: What We Offer + Facility -->
-      <div class="about-two-col">
-        <div class="about-two-card">
-          <div class="about-two-icon">⚙️</div>
-          <h3>What We Offer</h3>
-          <p>A complete range of peristaltic pumps — from lab-scale to full industrial production — covering fluid transfer, metering, dosing, dispensing and filling from <strong>1 ml/hr to 100 LPM</strong> flow capacity. Our range includes:</p>
-          <ul>
-            <li>Peristaltic Metering Pumps</li>
-            <li>Media Filling & Liquid Dosing Pumps</li>
-            <li>Dispensing & Transfer Pumps</li>
-            <li>Micro Gear Pumps</li>
-            <li>Syringe & Industrial Peristaltic Pumps</li>
-            <li>Pump Heads, Tubing & Filling Systems</li>
-          </ul>
-          <p style="margin-top:12px">Every product is engineered to deliver the <strong>best price performance ratio</strong> and backed by lifetime warranty with rapid after-sales service.</p>
-        </div>
-        <div class="about-two-card">
-          <div class="about-two-icon">🏭</div>
-          <h3>Our Facility</h3>
-          <p>Our manufacturing facility presents an extensive range of filling and dispensing pump solutions. Integrated departments ensure end-to-end quality and innovation:</p>
-          <ul>
-            <li>🔬 Design & Development (Full Scale R&D)</li>
-            <li>⚡ Electronic Assembly Section</li>
-            <li>🔩 Mechanical Fabrication Section</li>
-            <li>✅ Quality Control & Testing</li>
-          </ul>
-          <p style="margin-top:12px">We manufacture and provide <strong>Intelligent Peristaltic Pumps at Par</strong> — ideally matched to the actual needs of each customer, from prototype to mass production.</p>
-        </div>
-      </div>
-
-      <!-- Why Peristaltic Section -->
-      <div class="about-highlight-block">
-        <h3>Why Peristaltic Pumps?</h3>
-        <p>PERIFILL AND FLOW TECHNOLOGY peristaltic pumps are the <strong>simplest possible pumps — with no valves and no seals</strong>. The fluid contacts only the tubing, eliminating the risk of the pump contaminating the fluid, or the fluid contaminating the pump. They can operate dry without risk, and backflow or siphoning does not occur.</p>
-        <div class="about-why-grid">
-          <div class="about-why-item">
-            <span>💧</span>
-            <div><strong>No Contamination</strong><p>Fluid touches only the tube — zero cross-contamination risk between fluid and pump.</p></div>
-          </div>
-          <div class="about-why-item">
-            <span>🔄</span>
-            <div><strong>Dry-Run Safe</strong><p>Operates dry without damage. No manual priming required.</p></div>
-          </div>
-          <div class="about-why-item">
-            <span>🚫</span>
-            <div><strong>No Backflow</strong><p>No siphoning or backflow — maintains precise dosing integrity.</p></div>
-          </div>
-          <div class="about-why-item">
-            <span>🎯</span>
-            <div><strong>Precision Flow</strong><p>Flow rate controlled by tube diameter and roller speed for consistent accuracy.</p></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Industries Served -->
-      <div style="margin-bottom:48px">
-        <div style="text-align:center;margin-bottom:32px">
-          <h2 class="section-title">Industries We Serve</h2>
-          <p class="section-sub" style="margin:0 auto;max-width:640px;">Precise, contamination-free fluid handling for every industry<br>wherever liquids need to move.</p>
-        </div>
-        <div class="about-industries ind-d"><!-- design: ind-a / ind-b / ind-c / ind-d / ind-e -->
-          <span><i>💊</i>Pharmaceuticals</span>
-          <span><i>🥫</i>Food Processing</span>
-          <span><i>🧪</i>Fine Chemicals</span>
-          <span><i>🎨</i>Inks & Pigments</span>
-          <span><i>🧫</i>Cell Culture</span>
-          <span><i>⚗️</i>Filtration & Separation</span>
-          <span><i>♻️</i>Pollution Control</span>
-          <span><i>🥤</i>Beverage Dispensing</span>
-          <span><i>📷</i>Photo Processing</span>
-          <span><i>🍺</i>Fermentation</span>
-          <span><i>🧬</i>Biotechnology</span>
-          <span><i>⛏️</i>Mining</span>
-          <span><i>🔬</i>Biochemical & Lab Research</span>
-          <span><i>🌍</i>Environmental Protection</span>
-          <span><i>💧</i>Water &amp; Wastewater</span>
-          <span><i>🌾</i>Agriculture &amp; Fertilizer</span>
-        </div>
-      </div>
-
-      <!-- Pillars Grid -->
-      <div class="about-pillars-grid">
-        <div class="about-pillar">
-          <div class="about-pillar-icon">🔬</div>
-          <h4>In-House R&D</h4>
-          <p>Full-scale design and development facility continuously innovating smarter, more efficient pump solutions tailored to evolving industry demands.</p>
-        </div>
-        <div class="about-pillar">
-          <div class="about-pillar-icon">🛡️</div>
-          <h4>Lifetime Warranty</h4>
-          <p>Every pump ships with a lifetime warranty and is backed by a dedicated rapid after-sales team committed to keeping your production running.</p>
-        </div>
-        <div class="about-pillar">
-          <div class="about-pillar-icon">🏭</div>
-          <h4>GMP-Grade Manufacturing</h4>
-          <p>SS 304 enclosures, engineered plastic pump heads, and stepper motor drives — built to meet stringent GMP compliance requirements.</p>
-        </div>
-        <div class="about-pillar">
-          <div class="about-pillar-icon">⚡</div>
-          <h4>Self-Priming Technology</h4>
-          <p>Draws fluid automatically when starting dry — up to 8.8m suction lift. No manual priming, no spills, no contamination risk.</p>
-        </div>
-        <div class="about-pillar">
-          <div class="about-pillar-icon">🎯</div>
-          <h4>Precision You Can Count On</h4>
-          <p>Industry-leading dosing accuracy from 1 ml/hr to 35 LPM. Consistent performance from the first drop to the last, batch after batch.</p>
-        </div>
-        <div class="about-pillar">
-          <div class="about-pillar-icon">🤝</div>
-          <h4>Ideal Pump for Every Need</h4>
-          <p>From single-unit labs to high-volume production lines, we produce the ideal peristaltic pump according to the actual needs of each customer.</p>
-        </div>
-      </div>
-
-      <!-- Mission Quote -->
-      <div class="about-mission">
-        <p class="mission-title" style="font-style:normal;font-family:'Rajdhani',sans-serif;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;">PERIFILL ~ PERIFLOW ~ PURE FILL ~ PRECISE FILL</p>
-        <p class="mission-sub" style="font-style:normal;font-weight:400;margin-bottom:18px;"><em>"Easy Fill - Easy Flow" Peristaltic Liquid Transfer, Dosing, Dispensing, Filling Made Smart, Simple, Intelligent</em>— from Lab to Production at the best price performance ratio in the industry.</p>
-        <cite style="color:#fff;font-size:19px;font-weight:700;">— Perifill & Flow Technology, Mumbai</cite>
-      </div>
-
     </div>
   </section>
 
+  <!-- HOT SELLING PRODUCTS -->
+  <section class="section" id="hot-section">
+    <div class="section-inner">
+      <div class="section-header-row">
+        <div>
+          <div class="section-tag">⭐ Top Picks</div>
+          <h2 class="section-title">Top Selling Products</h2>
+          <p class="section-sub">Our most popular peristaltic pump models trusted by industries.</p>
+        </div>
+      </div>
+      <div class="hot-slider" id="hotSlider">
+        <button class="hot-arrow prev" onclick="hotSlide(-1)" aria-label="Previous">&#10094;</button>
+        <div class="hot-viewport" id="hotViewport"><div class="hot-track" id="hotTrack"></div></div>
+        <button class="hot-arrow next" onclick="hotSlide(1)" aria-label="Next">&#10095;</button>
+      </div>
+      <div class="hot-dots" id="hotDots"></div>
+      <div class="view-more-row">
+        <span class="btn-viewmore" onclick="showPage('listing')">View All Products →</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- MISSION STATEMENT -->
+  <section id="home-mission-section">
+    <div class="about-mission" style="border-radius:0;padding:18px 24px;max-width:100%;">
+      <p style="font-style:normal;font-family:'Rajdhani',sans-serif;font-weight:700;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 0 6px;font-size:clamp(11px,1.8vw,17px);line-height:1.5;max-width:100%;">PERIFILL ~ PERIFLOW ~ PURE FILL ~ PRECISE FILL</p>
+      <p style="font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;font-size:clamp(10px,1.5vw,15px);line-height:1.5;max-width:100%;">"Easy Fill - Easy Flow" Peristaltic Liquid Transfer, Dosing, Dispensing, Filling Made Smart, Simple, Intelligent</p>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section features-bg" id="features-section">
+    <div class="section-inner">
+      <div style="text-align:center;">
+        <div class="section-tag">✦ Why Perifill</div>
+        <h2 class="section-title">Built for Precision & Reliability</h2>
+        <p class="section-sub" style="margin:0 auto;">Six reasons why industries choose Perifill peristaltic pumps.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card"><div class="feature-icon">💧</div><div class="feature-text"><h3>Zero Contamination</h3><p>Only the tubing contacts the liquid — sterility of both fluid and pump is maintained. Critical for pharma, biotech and food industries.</p></div></div>
+        <div class="feature-card"><div class="feature-icon">🎯</div><div class="feature-text"><h3>±0.5% Accuracy</h3><p>Industry-leading dosing and filling accuracy across all models. Consistent performance from the first drop to the last, batch after batch.</p></div></div>
+        <div class="feature-card"><div class="feature-icon">⚡</div><div class="feature-text"><h3>Self-Priming</h3><p>Draws fluid automatically when starting dry — up to 8.8m suction lift. No manual priming, no spills, no contamination risk.</p></div></div>
+        <div class="feature-card"><div class="feature-icon">🔧</div><div class="feature-text"><h3>Programmable Modes</h3><p>Master series supports Timer, Volume, Cyclic and Continuous modes. Automate your filling process with smart LCD controls.</p></div></div>
+        <div class="feature-card"><div class="feature-icon">🛡️</div><div class="feature-text"><h3>Lifetime Warranty</h3><p>We stand behind every unit with a lifetime warranty and rapid after-sales service. Your production uptime is our priority.</p></div></div>
+        <div class="feature-card"><div class="feature-icon">🏭</div><div class="feature-text"><h3>GMP Grade Build</h3><p>SS 304 enclosures, rotor and rollers ensure full GMP compliance. Engineered plastic pump heads with bi-directional stepper motors.</p></div></div>
+      </div>
+      <div class="view-more-row" style="margin-top:44px;">
+        <span class="btn-viewmore" onclick="showPage('listing')">View Our Product Range →</span>
+      </div>
+    </div>
+  </section>
+  
+
+  <!-- VIDEO -->
+  <section class="section video-section">
+    <div class="section-inner" style="text-align:center;">
+      <div class="section-tag" style="-webkit-text-fill-color:rgba(255,255,255,.55);background:none;">▶ See It In Action</div>
+      <h2 class="section-title">Watch Our Pumps Work</h2>
+      <p class="section-sub" style="margin:0 auto 36px;">See the precision and reliability of Perifill peristaltic pumps in real-world applications.</p>
+      <div class="video-carousel" id="videoCarousel">
+        <button class="vid-arrow prev" onclick="vidStep(-1)" aria-label="Previous video">&#10094;</button>
+        <div class="video-wrap" id="videoStage"></div>
+        <button class="vid-arrow next" onclick="vidStep(1)" aria-label="Next video">&#10095;</button>
+        <div class="vid-caption" id="vidCaption"></div>
+        <div class="vid-counter" id="vidCounter"></div>
+        <div class="vid-dots" id="vidDots"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section class="section">
+    <div class="section-inner">
+      <div style="text-align:center;margin-bottom:4px;">
+        <div class="section-tag">💬 Testimonials</div>
+        <h2 class="section-title">What Our Customers Say</h2>
+      </div>
+      <div class="reviews-track-wrap">
+        <div class="reviews-track" id="reviewsTrack"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLIENTS -->
+  <section class="section" style="background:var(--light-bg);padding-top:52px;padding-bottom:52px;">
+    <div class="section-inner">
+      <div style="text-align:center;">
+        <div class="section-tag">🤝 Trusted By</div>
+        <h2 class="section-title">Top Industries</h2>
+      </div>
+      <div class="clients-grid" id="industriesGrid"></div>
+    </div>
+  </section>
+
+  <!-- TOP CLIENTS -->
+  <section class="section" style="background:white;padding-top:52px;padding-bottom:52px;">
+    <div class="section-inner">
+      <div style="text-align:center;">
+        <div class="section-tag">🏭 Our Customers</div>
+        <h2 class="section-title">Top Clients</h2>
+      </div>
+      <div class="topclients-grid" id="topClientsGrid"></div>
+    </div>
+  </section>
+
+  <!-- WARRANTY STRIP -->
+  <div class="warranty-strip">
+    <div class="warranty-items">
+      <div class="warranty-item"><span>🛡️</span><div class="w-title">Lifetime Warranty</div><div class="w-sub">On all models</div></div>
+      <div class="warranty-item"><span>🚀</span><div class="w-title">Rapid Service</div><div class="w-sub">Quick after-sales support</div></div>
+      <div class="warranty-item"><span>🎯</span><div class="w-title">±0.5% Accuracy</div><div class="w-sub">Industry leading precision</div></div>
+      <div class="warranty-item"><span>🏭</span><div class="w-title">GMP Compliant</div><div class="w-sub">SS 304 grade materials</div></div>
+      <div class="warranty-item"><span>🔬</span><div class="w-title">In-house R&D</div><div class="w-sub">Advanced engineering</div></div>
+    </div>
+  </div>
+
+  <!-- TRENDING -->
+  <section class="section">
+    <div class="section-inner">
+      <div class="section-tag">🔥 Trending Now</div>
+      <h2 class="section-title">Popular Models <span class="title-note">(Liquid Filling, Liquid Transfer, MultiHead/MultiChannel Pumps)</span></h2>
+      <p class="section-sub">Top-performing models customers are choosing right now.</p>
+      <div class="trending-grid" id="trendingGrid"></div>
+    </div>
+  </section>
+
+  <!-- ABOUT US -->
 </div>
 
 
@@ -230,7 +240,7 @@
       <p>Trusted <strong>manufacturer, supplier and service provider</strong> of high-performance precision peristaltic pumps for Liquid Transfer, Dosing, Dispensing, Metering, Filling and Sampling making liquid handling processes smart, simple and seamless for the Pharma, Food, Biotech, Beverage, Chemical, Textile, Research and Educational Institutions.</p>
       <div class="footer-contact-line">
         <div class="fc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg></div>
-        <div class="fc-text">Unit No. 4093, 4th Floor, Bhandup Industrial Estate, Pannalal Compound, L.B.S. Marg, Bhandup (W), Mumbai - 400078, Maharashtra.</div>
+        <div class="fc-text">4093, 4th Floor, Bhandup Industrial Estate, Pannalal Compound, L.B.S. Marg, Bhandup (W), Mumbai - 400078, Maharashtra.</div>
       </div>
       <div class="footer-contact-line">
         <div class="fc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></div>
