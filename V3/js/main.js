@@ -745,11 +745,15 @@ function initFeatureAnim(){
 
 function toggleMobile(){document.getElementById('mobileMenu').classList.toggle('open');}
 
-// Enquiries are sent by Web3Forms (web3forms.com). They are delivered to the email
-// address the access key was created with: to change where enquiries land, create a
-// new key at web3forms.com for that address and put it here.
-// This key delivers enquiries to perifillandflowtechnology@gmail.com.
-const WEB3FORMS_KEY='d99005fc-fba2-4781-920c-146adf4c73ce';
+// Enquiries are sent by Web3Forms (web3forms.com). Each key delivers to the email
+// address it was created with, so to change an email, create a new key for it.
+// MAIL_MODE picks which pair the contact form uses: 'dev' (testing) or 'live'.
+const MAIL_MODE='dev';
+const WEB3FORMS_KEYS={
+  dev:  '5b76812d-0454-40de-94d1-ceb042a770ab', // syntaxerror1972@gmail.com
+  live: 'd99005fc-fba2-4781-920c-146adf4c73ce'  // perifillandflowtechnology@gmail.com
+};
+const WEB3FORMS_KEY=WEB3FORMS_KEYS[MAIL_MODE];
 // enquiry form: inline error below a field ('' clears it)
 function setFieldError(id,txt){
   const el=document.getElementById(id), box=document.getElementById(id+'-err');
