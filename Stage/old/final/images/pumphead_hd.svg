@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">
+<rect width="500" height="500" fill="#f1f5f9"/>
+<rect x="130" y="150" width="240" height="200" rx="18" fill="#1d4ed8"/>
+<circle cx="250" cy="250" r="55" fill="#ffffff" opacity="0.85"/>
+<circle cx="250" cy="250" r="30" fill="#1d4ed8"/>
+<text x="250" y="390" font-family="Arial, sans-serif" font-size="26" font-weight="700" fill="#334155" text-anchor="middle">Easy Load Pump Head</text>
+<text x="250" y="420" font-family="Arial, sans-serif" font-size="16" fill="#64748b" text-anchor="middle">Heavy-Duty</text>
+</svg>
